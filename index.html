@@ -55,6 +55,7 @@ td{padding:9px 6px;border-top:1px solid var(--line);font-size:13px;vertical-alig
 .btn:focus-visible,.x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .tc{min-height:44px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;padding:2px;cursor:pointer}.tc.f{border:0;background:var(--t);color:var(--i);font-weight:600}.tc:not(.f):hover{background:var(--pn)}
 .land{position:fixed;inset:0;z-index:19;background:var(--bg);overflow:auto}.lh{display:flex;align-items:center;gap:10px;padding:14px max(20px,calc((100% - 1040px)/2));position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}.lhero{text-align:center;max-width:760px;margin:0 auto;padding:56px 20px 28px;display:flex;flex-direction:column;gap:16px;align-items:center}.lhero h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:0}.lhero p{color:var(--mute);font-size:16px;max-width:600px;margin:0}.lmock{max-width:860px;width:calc(100% - 40px);margin:12px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.lsec{max-width:1040px;margin:0 auto;padding:36px 20px}.lsec h2{margin:0 0 16px;font-size:24px}.mb{padding:8px 10px;border-radius:8px;background:var(--t);color:var(--i);border-left:3px solid var(--b);font-size:12px;margin-bottom:6px;font-weight:600}.mh{font-size:12px;color:var(--mute);margin-bottom:8px;font-weight:600}
+.pw{position:relative;display:block}.pw input{width:100%;padding-right:46px}.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;padding:0}.eye:hover{color:var(--acc);background:var(--pn)}.eye:focus-visible{outline:2px solid var(--acc);outline-offset:1px}.eye svg{width:22px;height:22px;pointer-events:none}
 .auth{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}.ac{width:min(380px,100%);display:flex;flex-direction:column;gap:12px;padding:24px}.auth label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}.aerr{color:var(--ri);font-size:12px;min-height:16px}
 .mo{position:fixed;inset:0;background:rgba(40,36,30,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}.md{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(420px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px}.md label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}.md input[type=checkbox]{align-self:flex-start}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}#toast.s{opacity:1}
@@ -282,11 +283,20 @@ const newSalt=()=>b64(crypto.getRandomValues(new Uint8Array(16)));
 async function hashPw(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:100000},k,256))}
 function resetS(){Object.assign(S,{view:'cal',start:9,end:18,focus:6,weekend:false,buffer:false,dis:{},uid:100,projects:[],tasks:[],classes:[],slots:[]});delete S.fresh;delete S.tt}
 function startApp(email){USER=email;resetS();KEY='cadence-v3-u:'+email;load();if(!S.fresh){S.projects=[];S.tasks=[];S.classes=[];S.slots=[];S.dis={};S.fresh=1}if(!S.slots)S.slots=[];if(!S.classes)S.classes=[];document.querySelectorAll('.auth,.land').forEach(x=>x.remove());render()}
+const EYE=[`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M2.6 12.3c2.4-4 5.6-6.1 9.5-6.2 3.9 0 7.1 2.2 9.4 5.9-2.3 3.9-5.5 6-9.4 6.1-3.9.1-7.1-2-9.5-5.8z'/><path d='M12.1 9.2c1.7-.1 3 1.2 3 2.9 0 1.6-1.3 2.9-3 2.9-1.6 0-2.9-1.4-2.9-3 .1-1.6 1.3-2.7 2.9-2.8z'/></svg>`,`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M2.6 12.3c2.4-4 5.6-6.1 9.5-6.2 3.9 0 7.1 2.2 9.4 5.9-2.3 3.9-5.5 6-9.4 6.1-3.9.1-7.1-2-9.5-5.8z'/><path d='M12.1 9.2c1.7-.1 3 1.2 3 2.9 0 1.6-1.3 2.9-3 2.9-1.6 0-2.9-1.4-2.9-3 .1-1.6 1.3-2.7 2.9-2.8z'/><path d='M4.2 3.8c5.3 5.4 10.4 10.7 15.7 16.3'/></svg>`];
 function showAuth(mode){mode=mode||'login';document.querySelectorAll('.auth').forEach(x=>x.remove());const su=mode=='signup',el=document.createElement('div');el.className='auth';
-el.innerHTML=`<div class='card ac'><div class='logo' style='padding:0 0 4px'><i></i>Cadence</div><button class='x' data-au='home' style='font-size:12px'>← Back to home</button><h1 style='font-size:20px'>${su?'Create your account':'Welcome back'}</h1><div class='sub'>${su?'Sign up with an email and a password.':'Log in with your email and password.'}</div><label>Email<input id='ae' type='email' autocomplete='email' placeholder='you@example.com'></label><label>Password<input id='ap' type='password' autocomplete='${su?'new-password':'current-password'}' placeholder='${su?'At least 8 characters':'Your password'}'></label>${su?`<label>Confirm password<input id='ac' type='password' autocomplete='new-password'></label>`:''}<div id='aerr' class='aerr'></div><button class='btn' data-au='go'>${su?'Sign up':'Log in'}</button><div class='sub' style='text-align:center'>${su?'Already have an account?':'New here?'} <button class='x' style='text-decoration:underline' data-au='sw'>${su?'Log in':'Sign up'}</button></div><div class='sub' style='font-size:11px'>Your account is handled securely by Supabase, and your timetable is saved to it.</div></div>`;
-el.onclick=ev=>{const b=ev.target.dataset.au;if(b=='home'){el.remove();if(!document.querySelector('.land'))showLanding()}else if(b=='sw')showAuth(su?'login':'signup');else if(b=='go')submitAuth(su)};
-el.onkeydown=ev=>{if(ev.key=='Enter')submitAuth(su)};
-document.body.appendChild(el);document.getElementById('ae').focus()}
+const pwf=(id,lab,ac,ph)=>`<label>${lab}<span class='pw'><input id='${id}' type='password' autocomplete='${ac}' placeholder='${ph||''}'><button type='button' class='eye' data-au='eye' aria-label='Show password' aria-pressed='false' title='Show password'>${EYE[0]}</button></span></label>`;
+const em=`<label>Email<input id='ae' type='email' autocomplete='email' placeholder='you@example.com'></label>`;
+const T={login:['Welcome back','Log in with your email and password.',em+pwf('ap','Password','current-password','Your password')+`<div style='text-align:right;margin-top:-4px'><button type='button' class='x' style='font-size:12px;text-decoration:underline' data-au='forgot'>Forgot password?</button></div>`,'Log in'],
+ signup:['Create your account','Sign up with an email and a password.',em+pwf('ap','Password','new-password','At least 8 characters')+pwf('ac','Confirm password','new-password'),'Sign up'],
+ forgot:['Reset your password','Enter your account email and we will send you a link to set a new password.',em,'Send reset link'],
+ newpw:['Set a new password','Choose a new password for your account.',pwf('ap','New password','new-password','At least 8 characters')+pwf('ac','Confirm new password','new-password'),'Save new password']}[mode];
+const foot=mode=='newpw'?'':mode=='forgot'?`<div class='sub' style='text-align:center'><button class='x' style='text-decoration:underline' data-au='to-login'>Back to log in</button></div>`:`<div class='sub' style='text-align:center'>${su?'Already have an account?':'New here?'} <button class='x' style='text-decoration:underline' data-au='sw'>${su?'Log in':'Sign up'}</button></div>`;
+el.innerHTML=`<div class='card ac'><div class='logo' style='padding:0 0 4px'><i></i>Cadence</div>${mode=='newpw'?'':`<button class='x' data-au='home' style='font-size:12px'>← Back to home</button>`}<h1 style='font-size:20px'>${T[0]}</h1><div class='sub'>${T[1]}</div>${T[2]}<div id='aerr' class='aerr'></div><button class='btn' data-au='go'>${T[3]}</button>${foot}<div class='sub' style='font-size:11px'>Your account is handled by Supabase, and everything you change is saved to it.</div></div>`;
+el.onclick=ev=>{const t=ev.target.closest('[data-au]'),b=t&&t.dataset.au;if(b=='eye'){ev.preventDefault();const i=t.parentNode.querySelector('input'),on=i.type=='password';i.type=on?'text':'password';t.innerHTML=EYE[on?1:0];t.setAttribute('aria-pressed',on);t.setAttribute('aria-label',on?'Hide password':'Show password');t.title=on?'Hide password':'Show password';i.focus();return}
+ if(b=='home'){el.remove();if(!document.querySelector('.land'))showLanding()}else if(b=='sw')showAuth(su?'login':'signup');else if(b=='forgot'){const v=document.getElementById('ae').value;showAuth('forgot');document.getElementById('ae').value=v}else if(b=='to-login')showAuth('login');else if(b=='go')submitAuth(mode)};
+el.onkeydown=ev=>{if(ev.key=='Enter'&&!ev.target.closest('.eye')&&!ev.target.closest('.x'))submitAuth(mode)};
+document.body.appendChild(el);(document.getElementById('ae')||document.getElementById('ap')).focus()}
 async function submitAuth(su){const err=m=>{document.getElementById('aerr').textContent=m};
 const email=document.getElementById('ae').value.trim().toLowerCase(),pw=document.getElementById('ap').value;
 if(!/^[^ @]+@[^ @]+[.][^ @]+$/.test(email))return err('Enter a valid email address.');
@@ -328,7 +338,7 @@ return hdr('Week of 30 Nov',`${S.slots.length} time slots assigned · ${S.slots.
 S.classes=CL.map(c=>c.slice());load();if(S.tt!=='rhinos'){S.classes=CL.map(c=>c.slice());S.tt='rhinos'}
 if(!S.fresh){S.projects=[];S.tasks=[];S.classes=[];S.slots=[];S.dis={};S.fresh=1}if(!S.slots)S.slots=[];
 
-const SB_URL='https://otqyzwbejpletzjozidv.supabase.co',SB_KEY='sb_publishable_EQ2CWDNw0s8uvJsCLMNSPg_raurNQF3';
+const HASH0=location.hash;const SB_URL='https://otqyzwbejpletzjozidv.supabase.co',SB_KEY='sb_publishable_EQ2CWDNw0s8uvJsCLMNSPg_raurNQF3';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 let AUTH={};const DB={snap:new Map(),ready:false,busy:false,again:false,t:null};
 async function loadClasses(){if(!sb||!AUTH.id)return;
@@ -345,25 +355,49 @@ async function syncClasses(){if(!sb||!AUTH.id||!DB.ready)return;if(DB.busy){DB.a
   else{const {data,error}=await sb.from('timetable_entries').insert(row).select('id').single();if(error)throw error;c[4]=data.id;DB.snap.set(data.id,js)}}
  }catch(e){toast('Could not save your timetable: '+(e.message||'error'))}
  DB.busy=false;if(DB.again){DB.again=false;syncClasses()}}
-function save(){if(!USER)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(DB.t);DB.t=setTimeout(syncClasses,500)}
-async function startApp(){USER=AUTH.email;DB.ready=false;DB.snap=new Map();resetS();KEY='cadence-v3-u:'+USER;load();
+const ST={ready:false,t:null},NOSYNC=['classes','view'];
+async function loadState(){if(!sb||!AUTH.id)return;
+ const {data,error}=await sb.from('user_state').select('data').eq('user_id',AUTH.id).maybeSingle();
+ if(error){toast('Could not load your saved data: '+error.message);return}
+ if(data&&data.data&&Object.keys(data.data).length){const d=data.data;NOSYNC.forEach(k=>delete d[k]);Object.assign(S,d)}
+ ST.ready=true;if(!data)syncState()}
+async function syncState(){if(!sb||!AUTH.id||!ST.ready)return;const d={};for(const k in S)if(!NOSYNC.includes(k))d[k]=S[k];
+ const {error}=await sb.from('user_state').upsert({user_id:AUTH.id,data:d});if(error)toast('Could not save your changes: '+error.message)}
+function save(){if(!USER)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(DB.t);DB.t=setTimeout(syncClasses,500);clearTimeout(ST.t);ST.t=setTimeout(syncState,800)}
+async function startApp(){USER=AUTH.email;DB.ready=false;DB.snap=new Map();ST.ready=false;resetS();KEY='cadence-v3-u:'+USER;load();
  if(!S.fresh){S.projects=[];S.tasks=[];S.classes=[];S.slots=[];S.dis={};S.fresh=1}if(!S.slots)S.slots=[];if(!S.classes)S.classes=[];
- document.querySelectorAll('.auth,.land').forEach(x=>x.remove());render();await loadClasses();render()}
-async function submitAuth(su){const err=(m,ok)=>{const e=document.getElementById('aerr');e.textContent=m;e.style.color=ok?'var(--gi)':''};
- const email=document.getElementById('ae').value.trim().toLowerCase(),pw=document.getElementById('ap').value;
- if(!/^[^ @]+@[^ @]+[.][^ @]+$/.test(email))return err('Enter a valid email address.');
- if(!pw)return err('Enter your password.');
+ document.querySelectorAll('.auth,.land').forEach(x=>x.remove());render();await Promise.all([loadClasses(),loadState()]);if(!S.slots)S.slots=[];render()}
+function authMsg(m,ok){const e=document.getElementById('aerr');if(!e)return;e.textContent=m;e.style.color=ok?'var(--gi)':''}
+const RATE='Too many emails requested. Wait a few minutes, then try again.';
+async function submitAuth(mode){const err=authMsg,val=id=>{const x=document.getElementById(id);return x?x.value:''};
+ const email=val('ae').trim().toLowerCase(),pw=val('ap');
+ if(mode!='newpw'&&!/^[^ @]+@[^ @]+[.][^ @]+$/.test(email))return err('Enter a valid email address.');
+ if(mode!='forgot'&&!pw)return err('Enter your password.');
+ if((mode=='signup'||mode=='newpw')&&pw.length<8)return err('Password must be at least 8 characters.');
+ if((mode=='signup'||mode=='newpw')&&pw!==val('ac'))return err('Passwords do not match.');
  if(!sb)return err('Could not reach Supabase. Check your internet connection and reload.');
- try{if(su){if(pw.length<8)return err('Password must be at least 8 characters.');if(pw!==document.getElementById('ac').value)return err('Passwords do not match.');
-   const opts=location.protocol=='file:'?{}:{emailRedirectTo:location.href.split('#')[0]};
-   const {data,error}=await sb.auth.signUp({email,password:pw,options:opts});if(error)return err(error.message);
-   if(data.session){AUTH={id:data.user.id,email:data.user.email};startApp()}else err('Check your email to confirm your account, then log in.',1)}
-  else{const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
-   if(error)return err(/invalid login/i.test(error.message)?'Incorrect email or password.':/not confirmed/i.test(error.message)?'Please confirm your email first. Check your inbox.':error.message);
-   AUTH={id:data.user.id,email:data.user.email};startApp()}
+ const go=u=>{AUTH={id:u.id,email:u.email};startApp()};
+ try{if(mode=='signup'){const {data,error}=await sb.auth.signUp({email,password:pw});
+   if(error)return err(/already registered/i.test(error.message)?'An account with this email already exists. Log in instead.':error.status==429?RATE:error.message);
+   if(data.session)return go(data.user);
+   if(data.user&&data.user.identities&&!data.user.identities.length)return err('An account with this email already exists. Log in instead.');
+   const r=await sb.auth.signInWithPassword({email,password:pw});if(!r.error)return go(r.data.user);
+   err('Account created, but email confirmation is still switched on in Supabase, so you cannot log in yet.')}
+  else if(mode=='login'){const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
+   if(error)return err(/invalid login/i.test(error.message)?'Incorrect email or password.':error.message);go(data.user)}
+  else if(mode=='forgot'){const {error}=await sb.auth.resetPasswordForEmail(email,location.protocol=='file:'?{}:{redirectTo:location.href.split('#')[0]});
+   if(error)return err(error.status==429||/rate limit|security purposes/i.test(error.message)?RATE:error.message);
+   err('If that email has an account, a reset link is on its way. Open the newest email and click the link.',1)}
+  else{const {data,error}=await sb.auth.updateUser({password:pw});if(error)return err(error.message);go(data.user)}
  }catch(e){err('Something went wrong. Please try again.')}}
-async function boot(){if(sb){try{const {data}=await sb.auth.getSession();if(data.session)AUTH={id:data.session.user.id,email:data.session.user.email}}catch(x){}
- sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&USER){AUTH={};USER=null;resetS();document.getElementById('nav').innerHTML='';document.getElementById('main').innerHTML='';showLanding()}})}
- showLanding()}
+async function boot(){const hp=new URLSearchParams(HASH0.slice(1)),qp=new URLSearchParams(location.search),linkErr=hp.get('error')||qp.get('error'),recovery=hp.get('type')=='recovery',fromLink=hp.has('access_token');
+ if(linkErr||fromLink)history.replaceState(null,'',location.pathname);
+ if(sb){try{const {data}=await sb.auth.getSession();if(data.session)AUTH={id:data.session.user.id,email:data.session.user.email}}catch(x){}
+ sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'&&!document.getElementById('ac')){if(!document.querySelector('.land'))showLanding();showAuth('newpw')}if(ev==='SIGNED_OUT'&&USER){AUTH={};USER=null;resetS();document.getElementById('nav').innerHTML='';document.getElementById('main').innerHTML='';showLanding()}})}
+ showLanding();
+ if(AUTH.id&&recovery)return showAuth('newpw');
+ if(AUTH.id&&fromLink)return startApp();
+ if(linkErr&&!AUTH.id){const code=hp.get('error_code')||qp.get('error_code'),d=(hp.get('error_description')||qp.get('error_description')||'').replace(/[+]/g,' ');
+  showAuth(code=='otp_expired'?'forgot':'login');authMsg(code=='otp_expired'?'That link has expired or was replaced by a newer email. Request a new one below.':'That link did not work: '+(d||linkErr))}}
 boot();
 </script></body></html>
