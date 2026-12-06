@@ -25,7 +25,7 @@ supabase/migrations/               SQL that creates the database tables and secu
 | --- | --- |
 | Login and sign-up (email, password) | Supabase Auth, with a `profiles` table |
 | Class timetable | Supabase table `timetable_entries` |
-| Projects, tasks, time slots, settings | The browser (localStorage) for now |
+| Projects, tasks, time slots, settings | Supabase table `user_state` (one JSON row per user), with a local copy in the browser |
 
 Passwords are never stored in the app's own tables. Supabase keeps them hashed.
 
@@ -36,9 +36,9 @@ Open `index.html` in a browser, or host it on any static host. It talks to the S
 ### Use your own Supabase project
 
 1. Create a project at https://supabase.com.
-2. Open the SQL editor and run the two files in `supabase/migrations/` in order.
+2. Open the SQL editor and run the files in `supabase/migrations/` in order.
 3. In `index.html`, replace `SB_URL` and `SB_KEY` with your project URL and publishable key (Project Settings, API Keys).
-4. Under Authentication, Sign In / Providers, Email: choose whether new users must confirm their email.
+4. Under Authentication, Sign In / Providers, Email: turn **Confirm email** off. Cadence logs new users straight in after sign-up.
 5. Under Authentication, URL Configuration: set Site URL to your hosted address and add it to Redirect URLs.
 
 The publishable key is designed to be public. Never put a `service_role` or secret key in this repo.
@@ -50,15 +50,15 @@ Host the repo on GitHub Pages:
 1. Repository Settings, Pages.
 2. Source: Deploy from a branch. Branch: `main`, folder: `/ (root)`. Save.
 3. After a minute your app is live at `https://YOUR-USERNAME.github.io/Cadence/`.
-4. Add that address to Supabase Site URL and Redirect URLs (step 5 above) so confirmation emails come back to the app.
+4. Add that address to Supabase Site URL and Redirect URLs (step 5 above) so password-reset emails come back to the app.
 
 ## Security notes
 
-- Row level security is on for both tables. Each signed-in user can only read and change their own rows.
+- Row level security is on for every table. Each signed-in user can only read and change their own rows.
 - Signed-out visitors cannot read any data.
+- "Forgot password?" on the login screen emails a reset link; the link opens Cadence on a "Set a new password" screen.
 
 ## Roadmap
 
-- Move projects, tasks and time slots into Supabase tables
-- Password reset and sign-in with Google
+- Sign-in with Google
 - Optional admin view for counts and user support
