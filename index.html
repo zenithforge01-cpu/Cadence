@@ -155,6 +155,55 @@ nav button.on{box-shadow:none}
 .wbento{grid-template-columns:repeat(2,1fr);gap:10px}.wt.w1{grid-column:span 2}.wt b{font-size:20px}}
 @media(max-width:560px){.lbento{grid-template-columns:1fr}.lbento .card{grid-column:auto!important}.md{border-radius:22px 22px 0 0}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:rgba(255,255,255,.88);--glass2:rgba(255,255,255,.95)}}
+
+/* ===== Midnight dark-glass theme ===== */
+:root{color-scheme:dark;--bg:#0B0B1A;--surf:rgba(255,255,255,.06);--line:rgba(255,255,255,.09);--ink:#F4F4FF;--mute:#A1A1C7;--acc:#A78BFA;--pn:rgba(255,255,255,.05);
+--gt:rgba(52,211,153,.16);--gb:#34D399;--gi:#6EE7B7;--at:rgba(251,191,36,.16);--ab:#FBBF24;--ai:#FCD34D;--rt:rgba(248,113,113,.18);--rb:#F87171;--ri:#FCA5A5;--ft:rgba(139,92,246,.18);--fb:#8B5CF6;--fi:#C4B5FD;
+--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.1);--gline:rgba(255,255,255,.12);--blur:blur(22px) saturate(160%);
+--gsh:0 20px 40px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.02),inset 0 1px 0 rgba(255,255,255,.12);
+--grad:linear-gradient(135deg,#7C3AED,#06B6D4);
+--mesh:radial-gradient(900px 650px at 5% -5%,rgba(124,58,237,.55) 0,transparent 60%),radial-gradient(800px 600px at 100% 5%,rgba(6,182,212,.38) 0,transparent 55%),radial-gradient(850px 650px at 75% 105%,rgba(219,39,119,.32) 0,transparent 55%),radial-gradient(600px 500px at -5% 100%,rgba(37,99,235,.35) 0,transparent 55%),linear-gradient(160deg,#0B0B1A,#151433 55%,#0E0B22)}
+body,.land,.auth{background-color:#0B0B1A}
+nav{background:rgba(255,255,255,.04)}
+nav button:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+nav button.on{background:rgba(167,139,250,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(167,139,250,.35),0 0 24px -6px rgba(124,58,237,.6)}
+.btn{background:var(--grad);color:#fff;box-shadow:0 10px 24px -10px rgba(124,58,237,.9),0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.o,.x{background:rgba(255,255,255,.06);border-color:var(--gline);color:#DDD6FE;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.btn.o:hover,.x:hover{background:rgba(255,255,255,.12);border-color:rgba(167,139,250,.5)}
+.auth .x,.land .x{color:#C4B5FD;background:none;box-shadow:none;border:0}
+input,select{background:rgba(0,0,0,.25);border-color:var(--gline);color:var(--ink);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+input::placeholder{color:#7A7AA3}input:focus,select:focus{background:rgba(0,0,0,.35);outline-color:rgba(167,139,250,.6)}
+select option{background:#151433;color:var(--ink)}
+.pl{background:rgba(255,255,255,.07)}.pb{background:rgba(255,255,255,.08)}.bar,.pb i[style*='--acc']{background:var(--grad)}
+.tile{background:rgba(255,255,255,.05);border-color:var(--gline)}
+.tl,.cg>div:first-child{background:rgba(15,14,36,.82)}
+.off{background:rgba(255,255,255,.035)}
+.bl{border-color:rgba(255,255,255,.08);box-shadow:0 6px 16px -8px rgba(0,0,0,.8)}
+.bl.cx{box-shadow:inset 0 0 0 2px var(--rb),0 0 18px -4px rgba(248,113,113,.55)}
+.tc{border-color:rgba(255,255,255,.14)}
+.md{background:rgba(22,20,52,.88)}.mo{background:rgba(3,3,12,.55)}
+#toast{background:rgba(255,255,255,.12);color:var(--ink);border:1px solid var(--gline)}
+tr:hover td{background:rgba(255,255,255,.03)}
+.lh{background:rgba(11,11,26,.55)}
+.lhero h1{background:linear-gradient(135deg,#FFFFFF 25%,#C4B5FD 60%,#67E8F9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lhero .tag{background:rgba(255,255,255,.08)!important;color:#C4B5FD!important;border:1px solid var(--gline)}
+.lbento .b0{background:linear-gradient(150deg,rgba(124,58,237,.28),rgba(255,255,255,.04))}
+.lbento .b1{background:linear-gradient(150deg,rgba(6,182,212,.2),rgba(255,255,255,.04))}
+.lbento .b4{background:linear-gradient(150deg,rgba(219,39,119,.2),rgba(255,255,255,.04))}
+.lbento .b5{background:linear-gradient(150deg,rgba(37,99,235,.22),rgba(255,255,255,.04))}
+.lbento .b0:after{background:radial-gradient(circle,rgba(6,182,212,.35),transparent 70%)}
+.bn{color:#67E8F9;opacity:.9}
+.wt.w1,.fcg .fc.dg{background:linear-gradient(150deg,rgba(124,58,237,.3),rgba(6,182,212,.1))}.fc.dg h3{color:#E9E5FF}.fc.dg .tag{background:rgba(167,139,250,.2);color:#DDD6FE}
+.wt b{color:#fff}.wt.r b{color:var(--ri)}.wt.a b{color:var(--ai)}
+.fc h3{color:var(--i,#fff)}
+.eye:hover{background:rgba(255,255,255,.08)}
+.card.g,.card.a,.card.r,.fc.w{background:linear-gradient(160deg,var(--t),transparent 65%),var(--glass)}
+.card.g:before,.card.a:before,.card.r:before{box-shadow:0 0 14px 1px var(--b)}
+.lmock .mh{-webkit-backdrop-filter:none;backdrop-filter:none;background:none}
+.tl,.cg>div:first-child{background:rgba(22,20,52,.7)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:10px}::-webkit-scrollbar-track{background:transparent}
+@media(max-width:760px){#app:before{background:rgba(11,11,26,.6)}nav{background:rgba(16,15,38,.94)}nav button.on{box-shadow:none;background:none;color:#C4B5FD}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:rgba(22,20,52,.92);--glass2:rgba(30,28,66,.95)}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script></head><body><div id="app"><nav id="nav"></nav><main id="main"></main></div><div id="toast"></div>
 <script>
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun','Mon','Tue'],DN=[30,1,2,3,4,5,6,7,8];
