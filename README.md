@@ -9,7 +9,7 @@ A calm weekly planner for students. Enter your class timetable once, create proj
 - Personal class timetable saved to your account and available on any device
 - Projects and tasks with progress, and project deadlines that update from their tasks
 - Calendar that shows your working hours, with overlapping events grouped into one block
-- Deadline cards for clashes, late work, and milestones
+- Deadline list for overdue work, clashes and milestones, most urgent first
 - Works on phone, tablet and desktop
 
 ## Project layout
