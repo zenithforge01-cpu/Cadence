@@ -61,6 +61,8 @@ main{padding:28px max(20px,calc((100% - 1280px)/2)) 48px;display:flex;flex-direc
 .cal{overflow-x:auto;padding:12px}
 .cg{display:grid;min-width:560px}
 .cg .h{text-align:center;padding:2px 0 10px;font-size:13px;color:var(--mute)}.cg .h b{display:block;font-size:18px;color:var(--ink)}
+.cg .now b{background:var(--hi);color:#16203A;border-radius:4px;width:34px;margin:0 auto}
+.wknav{display:flex;gap:4px}.btn[disabled]{opacity:.45;cursor:default}
 .tl{font-size:11px;color:var(--mute);position:relative}.tl span{position:absolute;right:7px;white-space:nowrap}
 .tl,.cg>div:first-child{position:sticky;left:0;z-index:3;background:var(--surf)}
 .dc{position:relative;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 40px)}
@@ -161,43 +163,39 @@ td{padding:10px 6px;border-top:1px solid var(--line);font-size:14px}td:last-chil
 nav button[data-v=cal]{--ic:var(--ic-cal)}nav button[data-v=pro]{--ic:var(--ic-pro)}nav button[data-v=tsk]{--ic:var(--ic-tsk)}nav button[data-v=crd]{--ic:var(--ic-crd)}nav button[data-v=av]{--ic:var(--ic-av)}nav button[data-v=hab]{--ic:var(--ic-hab)}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script></head><body><div id="app"><nav id="nav"></nav><main id="main"></main></div><div id="toast"></div>
 <script>
-const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun','Mon','Tue'],DN=[30,1,2,3,4,5,6,7,8];
-const dl=i=>i>8?'no date set':DAYS[i]+' '+DN[i]+(i?' Dec':' Nov'),sum=a=>a.reduce((x,y)=>x+y,0);
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],sum=a=>a.reduce((x,y)=>x+y,0);
+// Due dates and time slots are stored as whole days since Monday 30 Nov 2026 (day 0). NODUE means no date.
+const NODUE=1e6,EPOCH=Date.UTC(2026,10,30);
+const dayNum=d=>Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5),dateOf=n=>new Date(2026,10,30+n),today=()=>dayNum(new Date());
+const wd=n=>((n%7)+7)%7,monOf=n=>n-wd(n);
+const dm=n=>dateOf(n).getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dateOf(n).getMonth()]+(dateOf(n).getFullYear()==new Date().getFullYear()?'':' '+dateOf(n).getFullYear());
+const dl=n=>n>=NODUE?'no date set':DAYS[wd(n)]+' '+dm(n);
+const toInput=n=>n==null||n>=NODUE?'':iso(dateOf(n)),fromInput=v=>{const [y,m,d]=v.split('-').map(Number);return dayNum(new Date(y,m-1,d))};
+let WEEK=null;const viewMon=()=>WEEK==null?monOf(today()):WEEK,inNow=x=>monOf(x.d)==monOf(today()),inView=x=>x.d>=viewMon()&&x.d<viewMon()+7;
 const tm=x=>{const H=Math.floor(x),m=Math.round((x-H)*60);return(H%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(H>=12?' PM':' AM')};
 const fh=n=>(Number.isInteger(n)?n:n.toFixed(1))+'h';
 const CL=[];
 const S={view:'cal',start:9,end:18,focus:6,weekend:false,buffer:false,dis:{},uid:100,
-projects:[{id:1,name:'Portfolio Website',due:1},{id:2,name:'DBMS Mini Project',due:3},{id:3,name:'Research Paper',due:5},{id:4,name:'Networks Lab Record',due:7},{id:5,name:'Tech Comm Survey',due:8}],tasks:[]};
-[[1,'Wireframes',2,1],[1,'Colour palette',1,1],[1,'Hero + nav',3],[1,'Projects page',2.5],[1,'Contact form',2],[1,'Resume page',1.5],[1,'Deploy',2.5],
-[2,'ER diagram',2,1],[2,'Design schema',1.5],[2,'Query tests',2,0,1],[2,'Report',2],
-[3,'Topic outline',1,1],[3,'Write abstract',2],[3,'Literature review',2],[3,'Draft methods',2.5],
-[4,'Experiment 5',1.5,1],[4,'Experiment 6',1.5],[4,'Experiment 7',1.5],
-[5,'Draft questions',2],[5,'Collect responses',2]].forEach(([p,t,h,d,pin],i)=>S.tasks.push({id:i+1,p,t,h,done:!!d,pin:!!pin}));
-const proj=id=>S.projects.find(p=>p.id==id),dueOf=t=>{if(t.due!=null)return t.due;const p=proj(t.p);return p?p.due:99};
+projects:[],tasks:[]};
+const proj=id=>S.projects.find(p=>p.id==id),dueOf=t=>{if(t.due!=null)return t.due;const p=proj(t.p);return p?p.due:NODUE};
 const cut=(segs,a,b)=>segs.flatMap(([s,e])=>(b<=s||a>=e)?[[s,e]]:[...(a>s?[[s,a]]:[]),...(b<e?[[b,e]]:[])]);
 function plan(){
- const nd=S.weekend?7:5,free=[],cap=[],used=Array(nd).fill(0),blocks=[],un={};
- for(let d=0;d<nd;d++){let sg=[[S.start,S.end]];S.classes.filter(c=>c[0]==d).forEach(c=>sg=cut(sg,c[1],c[2]));sg=cut(sg,13,14);free.push(sg);cap.push(sum(sg.map(s=>s[1]-s[0])))}
- const order=S.tasks.filter(t=>!t.done).sort((a,b)=>(b.pin-a.pin)||(dueOf(a)-dueOf(b)));
- for(const t of order){let need=t.h;const dd=dueOf(t),last=Math.min(nd-1,dd-(S.buffer&&dd>0?1:0));
-  for(let d=0;d<=last&&need>.01;d++)for(const sl of free[d])while(need>.01&&sl[1]-sl[0]>=.5&&S.focus-used[d]>=.5){
-   const k=Math.min(need,sl[1]-sl[0],3,S.focus-used[d]);if(k<.5&&need>k+.01)break;
-   blocks.push({d,s:sl[0],e:sl[0]+k,t});sl[0]+=k;used[d]+=k;need-=k}
-  if(need>.01)un[t.id]=need}
- return{blocks,un,cap,nd}}
+ const nd=S.weekend?7:5,cap=[];
+ for(let d=0;d<nd;d++){let sg=[[S.start,S.end]];S.classes.filter(c=>c[0]==d).forEach(c=>sg=cut(sg,c[1],c[2]));sg=cut(sg,13,14);cap.push(sum(sg.map(s=>s[1]-s[0])))}
+ return{cap,nd}}
 const bd=(k,l)=>`<span class="bd ${k}">${l}</span>`;
 const hdr=(t,s,x='')=>`<div class="hd"><div><h1>${t}</h1><div class="sub">${s}</div></div><div class="sp"></div>${x}</div>`;
 function avail(pl){
  const mx=Math.max(...pl.cap,1);
- return hdr('Availability',fh(sum(pl.cap))+' free this week')+`<div class="set"><div class="card"><b>Working hours</b>
+ return hdr('Availability',fh(sum(pl.cap))+' free in a normal week')+`<div class="set"><div class="card"><b>Working hours</b>
 <label>Start<select data-a="start">${[7,8,9,10,11].map(h=>`<option value="${h}" ${h==S.start?'selected':''}>${tm(h)}</option>`).join('')}</select></label>
 <label>End<select data-a="end">${[15,16,17,18,19,20].map(h=>`<option value="${h}" ${h==S.end?'selected':''}>${tm(h)}</option>`).join('')}</select></label>
 <label>Max focus per day: ${S.focus}h<input type="range" min="2" max="8" value="${S.focus}" data-a="focus"></label>
 <label>Schedule on weekends<input type="checkbox" data-a="wk" ${S.weekend?'checked':''}></label>
 <label>1 day buffer before deadlines<input type="checkbox" data-a="buf" ${S.buffer?'checked':''}></label></div>
 <div class="card"><b>Free hours per day</b>${pl.cap.map((c,d)=>`<div class="row" style="margin-top:10px"><span style="width:34px">${DAYS[d]}</span><div class="bar" style="width:${Math.round(c/mx*200)+4}px"></div><span class="sub">${fh(c)}</span></div>`).join('')}<div class="sub" style="margin-top:12px">Classes and a 1–2 PM lunch break are removed automatically.</div></div><div class='card'><div class='row'><b>Classes (timetable)</b><span class='sp'></span><button class='btn o' data-a='tt'>Edit timetable</button><button class='btn o' data-a='addc'>+ Add class</button></div>${S.classes.map((c,i)=>`<div class='row' style='padding:6px 0'><span style='width:34px'>${DAYS[c[0]]}</span><span style='flex:1'>${c[3]} <span class='sub'>${tm(c[1])}–${tm(c[2])}</span></span><button class='x' data-a='cls' data-i='${i}'>Edit</button></div>`).join('')||`<div class='sub'>No classes.</div>`}<div class='row' style='margin-top:12px'><button class='btn o' data-a='reset'>Reset projects and tasks on this device</button></div></div></div>`}
-function wkSummary(pl){const st=stats(),open=S.tasks.filter(t=>!t.done),cl=S.slots.filter(x=>conf(x).length).length,as=sum(S.slots.map(x=>x.e-x.s)),un=sum(st.map(s=>s.un)),nx=st.filter(s=>s.open.length&&s.p.due<=8).sort((a,b)=>a.p.due-b.p.due)[0];
- return `<div class='sum'><div class='card'>${ovRings()}</div><div class='figs'><div class='wt w1'><span class='sub'>Next deadline</span><b>${nx?nx.p.name:'Nothing due'}</b><span class='sub'>${nx?dl(nx.p.due)+' · '+fh(nx.need)+' left':'Add a project to get started'}</span></div><div class='wt'><span class='sub'>Open tasks</span><b>${open.length}</b></div><div class='wt'><span class='sub'>Time assigned</span><b>${fh(as)}</b></div><div class='wt ${cl?'r':''}'><span class='sub'>Clashes</span><b>${cl}</b></div><div class='wt ${un>.01?'a':''}'><span class='sub'>Not assigned</span><b>${fh(un)}</b></div><div class='wt'><span class='sub'>Free this week</span><b>${fh(sum(pl.cap))}</b></div></div></div>`}
+function wkSummary(pl){const st=stats(),open=S.tasks.filter(t=>!t.done),sl=S.slots.filter(inView),cl=sl.filter(x=>conf(x).length).length,as=sum(sl.map(x=>x.e-x.s)),un=sum(st.map(s=>s.un)),nx=st.filter(s=>s.open.length&&s.p.due<NODUE).sort((a,b)=>a.p.due-b.p.due)[0];
+ return `<div class='sum'><div class='card'>${ovRings()}</div><div class='figs'><div class='wt w1'><span class='sub'>Next deadline</span><b>${nx?nx.p.name:'Nothing due'}</b><span class='sub'>${nx?dl(nx.p.due)+(nx.p.due<today()?' · overdue':'')+' · '+fh(nx.need)+' left':'Add a project to get started'}</span></div><div class='wt'><span class='sub'>Open tasks</span><b>${open.length}</b></div><div class='wt'><span class='sub'>Time assigned</span><b>${fh(as)}</b></div><div class='wt ${cl?'r':''}'><span class='sub'>Clashes</span><b>${cl}</b></div><div class='wt ${un>.01?'a':''}'><span class='sub'>Not assigned</span><b>${fh(un)}</b></div><div class='wt'><span class='sub'>Free hours</span><b>${fh(sum(pl.cap))}</b></div></div></div>`}
 const PC=['#4A6FD0','#D9790F','#2E9B6B','#C9486B','#8A6A3A','#3A93A8'];
 const REPS=[['daily','Every day'],['wkdays','Every weekday (Mon–Fri)'],['weekly','Once a week (on the day below)']],REPS_T=[['','Does not repeat'],...REPS];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),dow=d=>(d.getDay()+6)%7,WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -229,18 +227,21 @@ function habitForm(id){const h=S.habits.find(x=>x.id==id)||{t:'',p:'',rep:'daily
 document.addEventListener('click',e=>{const el=e.target.closest('[data-h]');if(!el||el.disabled)return;const a=el.dataset.h;
  if(a=='new')habitForm(null);else if(a=='edit')habitForm(+el.dataset.id);
  else if(a=='tog'){const h=S.habits.find(x=>x.id==+el.dataset.id),k=el.dataset.d;if(!h)return;if(h.log[k])delete h.log[k];else h.log[k]=1;render();if(h.log[k]&&k==iso(new Date())&&hToday().d==hToday().n)toast('All habits done for today')}});
-function syncDue(){S.projects.forEach(p=>{if(p.auto){const d=S.tasks.filter(t=>t.p==p.id&&t.due!=null).map(t=>t.due);p.due=d.length?Math.max(...d):99}})}
+function syncDue(){S.projects.forEach(p=>{if(p.auto){const d=S.tasks.filter(t=>t.p==p.id&&t.due!=null).map(t=>t.due);p.due=d.length?Math.max(...d):NODUE}})}
+// Saves from before real dates used 99 for "no date". Runs once per account.
+function upgradeDates(){if(S.dv)return;[...S.projects,...S.tasks].forEach(o=>{if(o.due!=null&&o.due>=99)o.due=NODUE});S.dv=1}
 function render(){
  syncDue();save();const pl=plan(),st=stats(pl),v=S.view;
  document.getElementById('nav').innerHTML=`<div class="logo"><i></i>Cadence</div>`+[['cal','Calendar'],['pro','Projects'],['tsk','Tasks'],['hab','Habits'],['crd','Deadline cards'],['av','Availability']].map(([k,l])=>`<button class="${v==k?'on':''}" data-a="nav" data-v="${k}" title="${l}" aria-label="${l}">${l}</button>`).join('')+`<div class='ub'><span class='ue'>${USER||''}</span><button class='x' data-a='logout'>Log out</button></div>`;
  document.getElementById('main').dataset.v=v;document.getElementById('main').innerHTML=v=='cal'?cal(pl,st):v=='pro'?projects2(st):v=='tsk'?tasks(pl):v=='hab'?habitsView():v=='crd'?cards(pl,st):avail(pl)}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('s');setTimeout(()=>t.classList.remove('s'),1400)}
-function addTask(txt){txt=txt.trim().replace(/[<>]/g,'');if(!txt)return;if(!S.projects.length){toast('Add a project first');return}const hm=txt.match(/(\d+(?:\.\d+)?)\s*h/i),dm=txt.match(/due\s+(mon|tue|wed|thu|fri|sat|sun)/i),low=txt.toLowerCase();
+function addTask(txt){txt=txt.trim().replace(/[<>]/g,'');if(!txt)return;if(!S.projects.length){toast('Add a project first');return}const hm=txt.match(/(\d+(?:\.\d+)?)\s*h/i),dy=txt.match(/due\s+(mon|tue|wed|thu|fri|sat|sun)/i),low=txt.toLowerCase();
  const p=S.projects.find(p=>low.includes(p.name.toLowerCase().split(' ')[0]))||S.projects[0];
  const t={id:++S.uid,p:p.id,t:txt.split(',')[0].trim(),h:hm?parseFloat(hm[1]):1,done:false,pin:false};
- if(dm)t.due=['mon','tue','wed','thu','fri','sat','sun'].indexOf(dm[1].toLowerCase());S.tasks.push(t);render();toast('Added to '+p.name+' and re-planned')}
+ if(dy)t.due=today()+wd(['mon','tue','wed','thu','fri','sat','sun'].indexOf(dy[1].toLowerCase())-today());S.tasks.push(t);render();toast('Added to '+p.name+(dy?', due '+dl(t.due):''))}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=+el.dataset.id,t=S.tasks.find(x=>x.id==id);
- if(a=='nav'){S.view=el.dataset.v;render()}
+ if(a=='week'){const n=+el.dataset.n;WEEK=n?viewMon()+7*n:null;render()}
+ else if(a=='nav'){S.view=el.dataset.v;render()}
  else if(a=='replan'){render();toast('Week re-planned')}
  else if(a=='pin'){t.pin=!t.pin;render();toast(t.pin?'Pinned: scheduled first':'Unpinned')}
  else if(a=='del'){S.tasks=S.tasks.filter(x=>x.id!=id);render()}
@@ -248,7 +249,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a=='addp')projForm(null);
  else if(a=='addt')taskForm(null,el.dataset.id?id:null);else if(a=='edt')taskForm(id);else if(a=='edp')projForm(id);else if(a=='cls')clsForm(+el.dataset.i);else if(a=='addc')clsForm(-1);else if(a=='logout'){if(sb)sb.auth.signOut();AUTH={};USER=null;resetS();document.getElementById('nav').innerHTML='';document.getElementById('main').innerHTML='';showLanding()}else if(a=='delp'){if(el.dataset.arm){delProject(id);render();toast('Project deleted')}else{el.dataset.arm=1;el.textContent='Confirm delete';setTimeout(()=>{if(el.isConnected){delete el.dataset.arm;el.textContent='Delete'}},3000)}}else if(a=='mv')multi(+el.dataset.d,+el.dataset.s,+el.dataset.e);else if(a=='sd')detail(id);else if(a=='se')slotForm(id);else if(a=='as')slotForm(null,id);else if(a=='asl')slotForm(null);else if(a=='tt')ttEditor();else if(a=='reset'){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else if(a=='dis'){S.dis[el.dataset.key]=1;render()}
  else if(a=='rst'){S.dis={};render()}
- else if(a=='push'){proj(id).due++;render();toast('Deadline moved 1 day')}
+ else if(a=='push'){const p=proj(id),late=p.due;S.tasks.forEach(x=>{if(x.p==id&&x.due!=null&&(x.due>=late||slotsOf(x.id).some(y=>y.d>x.due)))x.due++});if(!p.auto)p.due++;render();toast('Deadline moved 1 day')}
  else if(a=='cut'){const o=S.tasks.filter(x=>x.p==id&&!x.done).sort((x,y)=>y.h-x.h)[0];if(o){S.tasks=S.tasks.filter(x=>x.id!=o.id);render();toast('Removed “'+o.t+'” from scope')}}});
 document.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;
  if(a=='done'){S.tasks.find(x=>x.id==+el.dataset.id).done=el.checked}
@@ -258,15 +259,14 @@ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='q')addT
 let KEY='cadence-v3',USER=null;
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)Object.assign(S,d)}catch(e){}}
 const clean=s=>String(s).trim().replace(/[<>]/g,'');
-const dopt=b=>[...(b?[['','Project deadline']]:[]),...[0,1,2,3,4,5,6,7,8].map(i=>[i,dl(i)])];
 function modal(title,fields,onSave,onDel){const m=document.createElement('div');m.className='mo';
 m.innerHTML=`<div class='md'><b style='font-size:16px'>${title}</b>${fields.map(f=>`<label>${f.l}${f.o?`<select name='${f.n}'>${f.o.map(([v,t])=>`<option value='${v}' ${String(v)===String(f.v)?'selected':''}>${t}</option>`).join('')}</select>`:f.c?`<input type='checkbox' name='${f.n}' ${f.v?'checked':''}>`:`<input name='${f.n}' value='${String(f.v==null?'':f.v).replace(/'/g,'&#39;')}' ${f.t?`type='${f.t}'`:''} ${f.s?`step='${f.s}'`:''}>`}</label>`).join('')}<div class='row'><button class='btn' data-m='s'>Save</button><button class='btn o' data-m='x'>Cancel</button><span class='sp'></span>${onDel?`<button class='btn o' data-m='d'>Delete</button>`:''}</div></div>`;
 m.onclick=e=>{const b=e.target.dataset.m;if(e.target===m||b=='x')m.remove();else if(b=='s'){const v={};m.querySelectorAll('[name]').forEach(i=>v[i.name]=i.type=='checkbox'?i.checked:i.value);if(onSave(v)!==false){m.remove();render();if(typeof m.then_=='function')setTimeout(m.then_,0)}}else if(b=='d'){onDel();m.remove();render();if(typeof m.then_=='function')setTimeout(m.then_,0)}};
 document.body.appendChild(m);const f=m.querySelector('input,select');if(f)f.focus()}
 function taskForm(id,pid){if(!S.projects.length){toast('Add a project first');return}const t=S.tasks.find(x=>x.id==id)||{p:pid||S.projects[0].id,h:1,t:'',due:null};
-modal(id?'Edit task':'Add task',[{n:'t',l:'Title',v:t.t},{n:'p',l:'Project',o:S.projects.map(p=>[p.id,p.name]),v:t.p},{n:'h',l:'Estimate (hours)',t:'number',s:'0.5',v:t.h},{n:'d',l:'Due',o:dopt(1),v:t.due==null?'':t.due},{n:'rep',l:'Repeats',o:REPS_T,v:''},{n:'done',l:'Done',c:1,v:t.done},{n:'pin',l:'Pin (schedule first)',c:1,v:t.pin}],v=>{const h=parseFloat(v.h),n=clean(v.t);if(!n||!(h>0)){toast('Enter a title and hours above 0');return false}
- if(v.rep){S.habits.push({id:++S.uid,t:n,p:+v.p,rep:v.rep,day:v.d===''?dow(new Date()):(+v.d)%7,log:{}});if(id){S.tasks=S.tasks.filter(x=>x.id!=id);S.slots=S.slots.filter(x=>x.tid!=id)}setTimeout(()=>toast('Repeating task added to Habits'),0);return}const o={p:+v.p,t:n,h,due:v.d===''?null:+v.d,done:v.done,pin:v.pin};if(id)Object.assign(t,o);else S.tasks.push({id:++S.uid,...o})},id?()=>{S.tasks=S.tasks.filter(x=>x.id!=id)}:null)}
-function projForm(id){const p=S.projects.find(x=>x.id==id)||{name:'',due:99,auto:true};modal(id?'Edit project':'New project',[{n:'n',l:'Name',v:p.name},{n:'d',l:'Deadline',o:[['auto','Auto (latest task deadline)'],...dopt(0)],v:p.auto?'auto':p.due}],v=>{const n=clean(v.n);if(!n){toast('Enter a name');return false}const au=v.d==='auto';if(id){p.name=n;p.auto=au;p.due=au?99:+v.d}else S.projects.push({id:++S.uid,name:n,auto:au,due:au?99:+v.d})},id?()=>delProject(id):null)}
+modal(id?'Edit task':'Add task',[{n:'t',l:'Title',v:t.t},{n:'p',l:'Project',o:S.projects.map(p=>[p.id,p.name]),v:t.p},{n:'h',l:'Estimate (hours)',t:'number',s:'0.5',v:t.h},{n:'d',l:'Due (blank: same as the project)',t:'date',v:toInput(t.due)},{n:'rep',l:'Repeats',o:REPS_T,v:''},{n:'done',l:'Done',c:1,v:t.done},{n:'pin',l:'Pin (schedule first)',c:1,v:t.pin}],v=>{const h=parseFloat(v.h),n=clean(v.t);if(!n||!(h>0)){toast('Enter a title and hours above 0');return false}
+ if(v.rep){S.habits.push({id:++S.uid,t:n,p:+v.p,rep:v.rep,day:v.d===''?dow(new Date()):wd(fromInput(v.d)),log:{}});if(id){S.tasks=S.tasks.filter(x=>x.id!=id);S.slots=S.slots.filter(x=>x.tid!=id)}setTimeout(()=>toast('Repeating task added to Habits'),0);return}const o={p:+v.p,t:n,h,due:v.d===''?null:fromInput(v.d),done:v.done,pin:v.pin};if(id)Object.assign(t,o);else S.tasks.push({id:++S.uid,...o})},id?()=>{S.tasks=S.tasks.filter(x=>x.id!=id)}:null)}
+function projForm(id){const p=S.projects.find(x=>x.id==id)||{name:'',due:NODUE,auto:true};modal(id?'Edit project':'New project',[{n:'n',l:'Name',v:p.name},{n:'d',l:'Deadline (blank: follows the latest task)',t:'date',v:p.auto?'':toInput(p.due)}],v=>{const n=clean(v.n);if(!n){toast('Enter a name');return false}const au=v.d==='';if(id){p.name=n;p.auto=au;p.due=au?NODUE:fromInput(v.d)}else S.projects.push({id:++S.uid,name:n,auto:au,due:au?NODUE:fromInput(v.d)})},id?()=>delProject(id):null)}
 function clsForm(i,pre){const c=i>=0?S.classes[i]:pre?[pre[0],pre[1],pre[1]+1,'']:[0,10,11,''];modal(i>=0?'Edit class':'Add class',[{n:'t',l:'Name',v:c[3]},{n:'d',l:'Day',o:DAYS.slice(0,7).map((x,k)=>[k,x]),v:c[0]},{n:'s',l:'Start (24h, e.g. 14.5)',t:'number',s:'0.5',v:c[1]},{n:'e',l:'End (24h)',t:'number',s:'0.5',v:c[2]}],v=>{const s=parseFloat(v.s),e=parseFloat(v.e),n=clean(v.t);if(!n||!(e>s)||s<7||e>20){toast('Use a name and times between 7 and 20');return false}const r=[+v.d,s,e,n];if(i>=0){r[4]=S.classes[i][4];S.classes[i]=r}else S.classes.push(r)},i>=0?()=>{S.classes.splice(i,1)}:null)}
 function projects2(st){const T=sum(st.map(s=>s.ts.length)),D=sum(st.map(s=>s.done)),o=T?Math.round(100*D/T):0;
 return hdr('Projects',`${st.length} project${st.length==1?'':'s'} · ${D} of ${T} tasks done`,`<button class='btn' data-a='addp'>+ New project</button>`)+`<div class='pb' style='margin:0'><i style='width:${o}%;background:var(--ink)'></i></div><div class='grid3'><div class='card'>${ovRings()}</div>`+st.map(s=>{const pc=s.ts.length?Math.round(100*s.done/s.ts.length):0;return `<div class='card ${s.k}'><div class='row'><b style='font-size:16px'>${s.p.name}</b><span class='sp'></span>${bd(s.k,s.l)}</div><div class='sub' style='margin-top:6px'>Due ${dl(s.p.due)}</div><div class='pb'><i style='width:${pc}%'></i></div><div class='row sub'><span>${s.done} of ${s.ts.length} tasks done</span><span class='sp'></span><b>${pc}%</b></div><div style='margin:10px 0'><span class='pl'>Needs ${fh(s.need)}</span><span class='pl k'>${fh(s.as)} assigned</span>${s.un>.01?`<span class='pl k'>${fh(s.un)} not assigned</span>`:''}</div>${s.ts.map(t=>`<div class='row' style='padding:3px 0'><input type='checkbox' data-a='done' data-id='${t.id}' ${t.done?'checked':''}><span style='flex:1;${t.done?'text-decoration:line-through;color:var(--mute)':''}'>${t.t} <span class='sub'>${fh(t.h)}</span></span><button class='x' data-a='as' data-id='${t.id}'>Assign time</button><button class='x' data-a='edt' data-id='${t.id}'>Edit</button></div>`).join('')}<div class='row' style='margin-top:10px'><button class='btn o' data-a='addt' data-id='${s.p.id}'>+ Task</button><button class='btn o' data-a='edp' data-id='${s.p.id}'>Edit project</button><span class='sp'></span><button class='btn o' data-a='delp' data-id='${s.p.id}' style='color:var(--ri);border-color:var(--rb)'>Delete</button></div></div>`}).join('')+`</div>`}
@@ -287,48 +287,49 @@ else if(t.dataset.d!=null){clsForm(-1,[+t.dataset.d,+t.dataset.h]);document.body
 document.body.appendChild(m)}
 const pOf=x=>{const t=S.tasks.find(y=>y.id==x.tid);return t?t.p:x.p};
 const lab=x=>{const t=S.tasks.find(y=>y.id==x.tid);return t?t.t:x.t};
-const rng=o=>`${DAYS[o.d]} ${tm(o.s)}–${tm(o.e)}`;
+const rng=o=>`${dl(o.d)}, ${tm(o.s)}–${tm(o.e)}`;
 const slotsOf=id=>S.slots.filter(x=>x.tid==id);
 const asg=t=>sum(slotsOf(t.id).map(x=>x.e-x.s));
-const items=()=>[...S.classes.map(c=>({ty:'Class',t:c[3],d:c[0],s:c[1],e:c[2]})),...[0,1,2,3,4,5,6].map(d=>({ty:'Lunch',t:'Lunch break',d,s:13,e:14})),...S.slots.map(x=>({ty:'Task',t:lab(x),d:x.d,s:x.s,e:x.e,id:x.id}))];
-const conf=x=>items().filter(o=>!(o.ty=='Task'&&o.id==x.id)&&o.d==x.d&&o.s<x.e&&x.s<o.e);
+const items=n=>[...S.classes.filter(c=>c[0]==wd(n)).map(c=>({ty:'Class',t:c[3],d:n,s:c[1],e:c[2]})),{ty:'Lunch',t:'Lunch break',d:n,s:13,e:14},...S.slots.filter(x=>x.d==n).map(x=>({ty:'Task',t:lab(x),d:n,s:x.s,e:x.e,id:x.id}))];
+const conf=x=>items(x.d).filter(o=>!(o.ty=='Task'&&o.id==x.id)&&o.s<x.e&&x.s<o.e);
 const tmopt=()=>{const a=[];for(let h=7;h<=20;h+=.5)a.push([h,tm(h)]);return a};
 function stats(){return S.projects.map(p=>{const ts=S.tasks.filter(t=>t.p==p.id),open=ts.filter(t=>!t.done),need=sum(open.map(t=>t.h)),as=sum(open.map(t=>Math.min(t.h,asg(t)))),un=Math.max(0,need-as);
-const late=open.some(t=>slotsOf(t.id).some(x=>x.d>dueOf(t))),clash=open.some(t=>slotsOf(t.id).some(x=>conf(x).length));
-let k,l;if(!open.length){k='g';l='Done'}else if(late){k='r';l='Slot after deadline'}else if(clash){k='r';l='Clash'}else if(un>.01){k='a';l='Needs time'}else{k='g';l='On track'}
-return{p,ts,open,need,as,un,k,l,cap:as,done:ts.length-open.length,late,clash}})}
-function slotForm(id,tid){const x=S.slots.find(y=>y.id==id)||{tid:tid||'',t:'',d:0,s:14,e:15};const open=S.tasks.filter(t=>!t.done||t.id==x.tid);
-modal(id?'Edit time slot':'Assign time',[{n:'k',l:'Task',o:[['','Custom event'],...open.map(t=>[t.id,t.t+' · '+(proj(t.p)?proj(t.p).name:'')])],v:x.tid||''},{n:'t',l:'Custom title (used when no task is chosen)',v:x.tid?'':x.t},{n:'d',l:'Day',o:DAYS.slice(0,7).map((n,i)=>[i,n+' '+DN[i]]),v:x.d},{n:'s',l:'Start',o:tmopt(),v:x.s},{n:'e',l:'End',o:tmopt(),v:x.e}],v=>{
-const s=+v.s,e=+v.e,tk=S.tasks.find(y=>y.id==+v.k),ti=tk?tk.t:clean(v.t);
+const late=open.some(t=>slotsOf(t.id).some(x=>x.d>dueOf(t))),clash=open.some(t=>slotsOf(t.id).some(x=>x.d>=today()&&conf(x).length)),over=p.due<today()||open.some(t=>dueOf(t)<today());
+let k,l;if(!open.length){k='g';l='Done'}else if(over){k='r';l='Overdue'}else if(late){k='r';l='Slot after deadline'}else if(clash){k='r';l='Clash'}else if(un>.01){k='a';l='Needs time'}else{k='g';l='On track'}
+return{p,ts,open,need,as,un,k,l,cap:as,done:ts.length-open.length,late,clash,over}})}
+function slotForm(id,tid){const x=S.slots.find(y=>y.id==id)||{tid:tid||'',t:'',d:WEEK==null?today():WEEK,s:14,e:15};const open=S.tasks.filter(t=>!t.done||t.id==x.tid);
+modal(id?'Edit time slot':'Assign time',[{n:'k',l:'Task',o:[['','Custom event'],...open.map(t=>[t.id,t.t+' · '+(proj(t.p)?proj(t.p).name:'')])],v:x.tid||''},{n:'t',l:'Custom title (used when no task is chosen)',v:x.tid?'':x.t},{n:'d',l:'Date',t:'date',v:toInput(x.d)},{n:'s',l:'Start',o:tmopt(),v:x.s},{n:'e',l:'End',o:tmopt(),v:x.e}],v=>{
+if(!v.d){toast('Pick a date');return false}const s=+v.s,e=+v.e,tk=S.tasks.find(y=>y.id==+v.k),ti=tk?tk.t:clean(v.t);
 if(!ti){toast('Pick a task or type a title');return false}if(!(e>s)){toast('End must be after start');return false}
-const o={tid:tk?tk.id:null,t:ti,p:tk?tk.p:null,d:+v.d,s,e};let z;if(id){z=S.slots.find(y=>y.id==id);Object.assign(z,o)}else{z={id:++S.uid,...o};S.slots.push(z)}
+const o={tid:tk?tk.id:null,t:ti,p:tk?tk.p:null,d:fromInput(v.d),s,e};let z;if(id){z=S.slots.find(y=>y.id==id);Object.assign(z,o)}else{z={id:++S.uid,...o};S.slots.push(z)}
 const cf=conf(z);setTimeout(()=>toast(cf.length?'Saved, but it collides with '+cf.map(c=>c.t).slice(0,2).join(' and '):tk&&z.d>dueOf(tk)?'Saved, but that is after the deadline':'Time assigned'),50)},id?()=>{S.slots=S.slots.filter(y=>y.id!=id)}:null)}
 function detail(id){const x=S.slots.find(y=>y.id==id);if(!x)return;const cf=conf(x),pr=proj(pOf(x)),t=S.tasks.find(y=>y.id==x.tid);
 const li=o=>`<div class='row' style='padding:6px 0;border-top:1px solid var(--line);align-items:flex-start'><span class='pl'>${o.ty}</span><span style='flex:1'><b>${o.t}</b><div class='sub'>${o.sub||rng(o)}</div></span></div>`;
 const due=S.tasks.filter(y=>!y.done&&y.id!=x.tid&&dueOf(y)<=x.d).sort((a,b)=>dueOf(a)-dueOf(b)).map(y=>({ty:'Due',t:y.t,sub:`${proj(y.p)?proj(y.p).name:''} · due ${dl(dueOf(y))} · ${asg(y)>=y.h?'time assigned':'not fully assigned'}`}));
 S.projects.filter(p=>p.due==x.d).forEach(p=>due.unshift({ty:'Project',t:p.name+' deadline',sub:'Due '+dl(p.due)}));
 const m=document.createElement('div');m.className='mo';
-m.innerHTML=`<div class='md' style='width:min(520px,100%)'><div class='row'><span class='bd ${cf.length?'r':'g'}'>${cf.length?cf.length+(cf.length>1?' collisions':' collision'):'No collision'}</span><span class='sp'></span><button class='x' data-m='x'>Close</button></div><b style='font-size:18px'>${lab(x)}</b><div class='sub'>${rng(x)}${pr?' · '+pr.name+' · due '+dl(pr.due):''}${t?' · '+fh(t.h)+' estimate':''}</div><b>Also at this time</b>${cf.length?cf.map(li).join(''):`<div class='sub'>Nothing else is scheduled in this window.</div>`}<b>Due by ${DAYS[x.d]} ${DN[x.d]}</b>${due.length?due.map(li).join(''):`<div class='sub'>No deadlines due by then.</div>`}<div class='row' style='margin-top:6px'><button class='btn' data-m='e'>Reschedule</button><button class='btn o' data-m='d'>Remove slot</button></div></div>`;
+m.innerHTML=`<div class='md' style='width:min(520px,100%)'><div class='row'><span class='bd ${cf.length?'r':'g'}'>${cf.length?cf.length+(cf.length>1?' collisions':' collision'):'No collision'}</span><span class='sp'></span><button class='x' data-m='x'>Close</button></div><b style='font-size:18px'>${lab(x)}</b><div class='sub'>${rng(x)}${pr?' · '+pr.name+' · due '+dl(pr.due):''}${t?' · '+fh(t.h)+' estimate':''}</div><b>Also at this time</b>${cf.length?cf.map(li).join(''):`<div class='sub'>Nothing else is scheduled in this window.</div>`}<b>Due by ${dl(x.d)}</b>${due.length?due.map(li).join(''):`<div class='sub'>No deadlines due by then.</div>`}<div class='row' style='margin-top:6px'><button class='btn' data-m='e'>Reschedule</button><button class='btn o' data-m='d'>Remove slot</button></div></div>`;
 m.onclick=e=>{const b=e.target.dataset.m;if(e.target===m||b=='x')m.remove();else if(b=='e'){m.remove();slotForm(id)}else if(b=='d'){S.slots=S.slots.filter(y=>y.id!=id);m.remove();render()}};
 document.body.appendChild(m)}
 function tasks(pl){return hdr('Tasks',S.tasks.filter(t=>!t.done).length+' open',`<button class='btn' data-a='addt'>+ Add task</button>`)+
 `<div class='card row'><input id='q' style='flex:1;min-width:220px' placeholder='Quick add: Write intro, 2h, due Fri, Research'><button class='btn' data-a='addq'>Add</button></div><div class='card tw'><table><tr><th></th><th>Task</th><th>Project</th><th>Estimate</th><th>Due</th><th>Assigned time</th><th></th></tr>`+
 S.tasks.slice().sort((a,b)=>a.done-b.done||dueOf(a)-dueOf(b)).map(t=>{const sl=slotsOf(t.id),pr=proj(t.p);return `<tr class='${t.done?'done':''}'><td><input type='checkbox' data-a='done' data-id='${t.id}' ${t.done?'checked':''}></td><td><b>${t.t}</b></td><td><span class='pl'>${pr?pr.name:''}</span></td><td>${fh(t.h)}</td><td>${dl(dueOf(t))}</td><td>${sl.length?sl.map(x=>`${rng(x)}${conf(x).length?' <b style="color:var(--ri)">(clash)</b>':''}`).join('<br>'):`<span class='sub'>${t.done?'Done':'Not assigned'}</span>`}</td><td><button class='btn o' data-a='as' data-id='${t.id}'>Assign time</button><button class='btn o' data-a='edt' data-id='${t.id}'>Edit</button><button class='x' data-a='del' data-id='${t.id}' aria-label='Delete task'>×</button></td></tr>`}).join('')+`</table></div>`}
 function cards(pl){const st=stats();let c=[];
-S.slots.forEach(x=>{const cf=conf(x);if(cf.length)c.push({key:'c'+x.id+'_'+cf.length,k:'r',w:1,tag:'Clash',t:`${lab(x)} collides with ${cf.length} other ${cf.length>1?'items':'item'}`,b:`${rng(x)} overlaps ${cf.map(o=>`${o.t} (${tm(Math.max(o.s,x.s))}–${tm(Math.min(o.e,x.e))})`).join(', ')}.`,a:[['See details','sd',x.id],['Reschedule','se',x.id]]})});
-st.forEach(s=>{if(s.late)c.push({key:'l'+s.p.id,k:'r',w:1,tag:'Late',t:`${s.p.name} has time assigned after its deadline`,b:`Deadline is ${dl(s.p.due)}. Move the slot earlier or push the deadline.`,a:[['Push deadline 1 day','push',s.p.id]]});
+S.slots.filter(x=>x.d>=today()).forEach(x=>{const cf=conf(x);if(cf.length)c.push({key:'c'+x.id+'_'+cf.length,k:'r',w:1,tag:'Clash',t:`${lab(x)} collides with ${cf.length} other ${cf.length>1?'items':'item'}`,b:`${rng(x)} overlaps ${cf.map(o=>`${o.t} (${tm(Math.max(o.s,x.s))}–${tm(Math.min(o.e,x.e))})`).join(', ')}.`,a:[['See details','sd',x.id],['Reschedule','se',x.id]]})});
+st.forEach(s=>{if(s.open.length&&s.over){const o=s.open.filter(t=>dueOf(t)<today()).length;c.push({key:'o'+s.p.id+'_'+s.p.due,k:'r',w:1,tag:'Overdue',t:`${s.p.name} is overdue`,b:o?`${o} open task${o==1?' is':'s are'} past the due date. Finish ${o==1?'it':'them'} or change the date.`:`The deadline was ${dl(s.p.due)}.`,a:[['Edit project','edp',s.p.id],...(o?[['Edit task','edt',s.open.find(t=>dueOf(t)<today()).id]]:[])]})}
+else if(s.late)c.push({key:'l'+s.p.id,k:'r',w:1,tag:'Late',t:`${s.p.name} has time assigned after its deadline`,b:`Deadline is ${dl(s.p.due)}. Move the slot earlier or push the deadline.`,a:[['Push deadline 1 day','push',s.p.id]]});
 else if(s.open.length&&s.un>.01){const t=s.open.find(t=>asg(t)<t.h);c.push({key:'n'+s.p.id+'_'+s.un,k:'a',tag:'Needs time',t:`${s.p.name}: ${fh(s.un)} not assigned yet`,b:`Due ${dl(s.p.due)}. Assign time slots so it fits before the deadline.`,a:t?[['Assign time','as',t.id]]:[]})}
 if(s.k=='g'&&s.done&&s.open.length&&s.done/s.ts.length>=.25)c.push({key:'m'+s.p.id,k:'g',tag:'Milestone',t:`${s.p.name}: ${s.done} of ${s.ts.length} tasks done`,b:`${fh(s.need)} left and all of it has time assigned.`,a:[]})});
-c.push({key:'dg',k:'f',tag:'This week',t:'Your week so far',b:'',dg:1,a:[]});
-const vis=c.filter(x=>!S.dis[x.key]),cl=S.slots.filter(x=>conf(x).length).length,un=sum(st.map(s=>s.un));
+const wk=S.slots.filter(inNow);c.push({key:'dg'+monOf(today()),k:'f',tag:'This week',t:'Your week so far',b:'',dg:1,a:[]});
+const vis=c.filter(x=>!S.dis[x.key]),cl=wk.filter(x=>conf(x).length).length,un=sum(st.map(s=>s.un));
 return hdr('Deadline cards','What needs attention, based on the time you assigned',`<button class='btn o' data-a='rst'>Show dismissed</button>`)+
-`<div class='fcg'>`+vis.map(x=>`<div class='fc ${x.k} ${x.w?'w':''} ${x.dg?'dg':''}'><div class='row'><span class='tag'>${x.tag}</span><span class='sp'></span><button class='x' data-a='dis' data-key='${x.key}'>Dismiss</button></div><h3>${x.t}</h3>${x.dg?`<div class='row'><div class='tile'><b>${S.slots.length}</b>slots</div><div class='tile'><b>${cl}</b>clashing</div><div class='tile'><b>${fh(un)}</b>not assigned</div></div>`:`<p>${x.b}</p>`}${x.a.length?`<div class='row'>${x.a.map(([l,a,id])=>`<button class='btn o' data-a='${a}' data-id='${id}'>${l}</button>`).join('')}</div>`:''}</div>`).join('')+`</div>`+(vis.length?'':`<div class='sub'>All cards dismissed.</div>`)}
-function multi(d,s,e){const its=[...S.classes.map((c,i)=>({ty:'Class',t:c[3],d:c[0],s:c[1],e:c[2],i})),...S.slots.map(x=>({ty:'Task',t:lab(x),d:x.d,s:x.s,e:x.e,id:x.id,p:pOf(x)}))].filter(o=>o.d==d&&o.s<e&&s<o.e).sort((a,b)=>a.s-b.s);
+`<div class='fcg'>`+vis.map(x=>`<div class='fc ${x.k} ${x.w?'w':''} ${x.dg?'dg':''}'><div class='row'><span class='tag'>${x.tag}</span><span class='sp'></span><button class='x' data-a='dis' data-key='${x.key}'>Dismiss</button></div><h3>${x.t}</h3>${x.dg?`<div class='row'><div class='tile'><b>${wk.length}</b>slots</div><div class='tile'><b>${cl}</b>clashing</div><div class='tile'><b>${fh(un)}</b>not assigned</div></div>`:`<p>${x.b}</p>`}${x.a.length?`<div class='row'>${x.a.map(([l,a,id])=>`<button class='btn o' data-a='${a}' data-id='${id}'>${l}</button>`).join('')}</div>`:''}</div>`).join('')+`</div>`+(vis.length?'':`<div class='sub'>All cards dismissed.</div>`)}
+function multi(d,s,e){const its=[...S.classes.map((c,i)=>({ty:'Class',t:c[3],d:c[0],s:c[1],e:c[2],i})),...S.slots.map(x=>({ty:'Task',t:lab(x),d:x.d,s:x.s,e:x.e,id:x.id,p:pOf(x)}))].filter(o=>(o.ty=='Class'?o.d==wd(d):o.d==d)&&o.s<e&&s<o.e).sort((a,b)=>a.s-b.s);
 const m=document.createElement('div');m.className='mo';
-m.innerHTML=`<div class='md' style='width:min(520px,100%)'><div class='row'><span class='bd r'>${its.length} events overlap</span><span class='sp'></span><button class='x' data-m='x'>Close</button></div><b style='font-size:18px'>${DAYS[d]} ${DN[d]} · ${tm(s)}–${tm(e)}</b><div class='sub'>Click an event to see its details or edit it.</div>${its.map((o,j)=>`<div class='row' data-j='${j}' style='cursor:pointer;padding:8px 0;border-top:1px solid var(--line)'><span class='pl'>${o.ty}</span><span style='flex:1'><b>${o.t}</b><div class='sub'>${tm(o.s)}–${tm(o.e)}${o.p&&proj(o.p)?' · '+proj(o.p).name:''}</div></span><span class='sub'>View</span></div>`).join('')}<div class='row' style='margin-top:8px'><button class='btn' data-m='a'>+ Assign time</button></div></div>`;
+m.innerHTML=`<div class='md' style='width:min(520px,100%)'><div class='row'><span class='bd r'>${its.length} events overlap</span><span class='sp'></span><button class='x' data-m='x'>Close</button></div><b style='font-size:18px'>${dl(d)} · ${tm(s)}–${tm(e)}</b><div class='sub'>Click an event to see its details or edit it.</div>${its.map((o,j)=>`<div class='row' data-j='${j}' style='cursor:pointer;padding:8px 0;border-top:1px solid var(--line)'><span class='pl'>${o.ty}</span><span style='flex:1'><b>${o.t}</b><div class='sub'>${tm(o.s)}–${tm(o.e)}${o.p&&proj(o.p)?' · '+proj(o.p).name:''}</div></span><span class='sub'>View</span></div>`).join('')}<div class='row' style='margin-top:8px'><button class='btn' data-m='a'>+ Assign time</button></div></div>`;
 m.onclick=ev=>{const r=ev.target.closest('[data-j]'),b=ev.target.dataset.m;if(ev.target===m||b=='x')m.remove();else if(b=='a'){m.remove();slotForm(null)}else if(r){const o=its[+r.dataset.j];m.remove();if(o.ty=='Class')clsForm(o.i);else detail(o.id)}};
 document.body.appendChild(m)}
-function resetS(){Object.assign(S,{view:'cal',start:9,end:18,focus:6,weekend:false,buffer:false,dis:{},uid:100,projects:[],tasks:[],classes:[],slots:[],habits:[]});delete S.fresh;delete S.tt}
+function resetS(){Object.assign(S,{view:'cal',start:9,end:18,focus:6,weekend:false,buffer:false,dis:{},uid:100,projects:[],tasks:[],classes:[],slots:[],habits:[]});delete S.fresh;delete S.tt;delete S.dv;WEEK=null}
 const EYE=[`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M2.6 12.3c2.4-4 5.6-6.1 9.5-6.2 3.9 0 7.1 2.2 9.4 5.9-2.3 3.9-5.5 6-9.4 6.1-3.9.1-7.1-2-9.5-5.8z'/><path d='M12.1 9.2c1.7-.1 3 1.2 3 2.9 0 1.6-1.3 2.9-3 2.9-1.6 0-2.9-1.4-2.9-3 .1-1.6 1.3-2.7 2.9-2.8z'/></svg>`,`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M2.6 12.3c2.4-4 5.6-6.1 9.5-6.2 3.9 0 7.1 2.2 9.4 5.9-2.3 3.9-5.5 6-9.4 6.1-3.9.1-7.1-2-9.5-5.8z'/><path d='M12.1 9.2c1.7-.1 3 1.2 3 2.9 0 1.6-1.3 2.9-3 2.9-1.6 0-2.9-1.4-2.9-3 .1-1.6 1.3-2.7 2.9-2.8z'/><path d='M4.2 3.8c5.3 5.4 10.4 10.7 15.7 16.3'/></svg>`];
 function showAuth(mode){mode=mode||'login';document.querySelectorAll('.auth').forEach(x=>x.remove());const su=mode=='signup',el=document.createElement('div');el.className='auth';
 const pwf=(id,lab,ac,ph)=>`<label>${lab}<span class='pw'><input id='${id}' type='password' autocomplete='${ac}' placeholder='${ph||''}'><button type='button' class='eye' data-au='eye' aria-label='Show password' aria-pressed='false' title='Show password'>${EYE[0]}</button></span></label>`;
@@ -357,20 +358,20 @@ week+`<div class='sub lcap'>A sample week</div>`+
 el.onclick=ev=>{const b=ev.target.closest('[data-l]');if(!b)return;const k=b.dataset.l;if(k=='open')startApp(me);else if(k=='logout'){sb.auth.signOut().then(()=>{AUTH={};showLanding()})}else showAuth(k)};
 document.body.appendChild(el)}
 function delProject(id){const ids=S.tasks.filter(t=>t.p==id).map(t=>t.id);S.slots=S.slots.filter(x=>!ids.includes(x.tid)&&x.p!=id);S.tasks=S.tasks.filter(t=>t.p!=id);S.projects=S.projects.filter(p=>p.id!=id)}
-function cal(pl){const st=stats(),nd=pl.nd,R0=S.start,R1=S.end,PX=40,HT=(R1-R0)*PX,kOf=x=>{const s=st.find(s=>s.p.id==pOf(x));return s?s.k:'f'};let hid=0;
+function cal(pl){const st=stats(),W0=viewMon(),sv=S.slots.filter(inView),nd=S.weekend||sv.some(x=>x.d>=W0+5)?7:5,R0=S.start,R1=S.end,PX=40,HT=(R1-R0)*PX,kOf=x=>{const s=st.find(s=>s.p.id==pOf(x));return s?s.k:'f'};let hid=0;
 let h=`<div class='card cal'><div class='cg' style='grid-template-columns:46px repeat(${nd},1fr)'><div></div>`;
-for(let d=0;d<nd;d++)h+=`<div class='h'>${DAYS[d]}<b>${DN[d]}</b></div>`;
+for(let d=0;d<nd;d++)h+=`<div class='h ${W0+d==today()?'now':''}'>${DAYS[d]}<b>${dateOf(W0+d).getDate()}</b></div>`;
 h+=`<div class='tl' style='height:${HT}px'>`;for(let x=R0;x<=R1;x++)h+=`<span style='top:${(x-R0)*PX-6}px'>${tm(x)}</span>`;h+=`</div>`;
 const lo=Math.max(13,R0),hi=Math.min(14,R1);
 for(let d=0;d<nd;d++){h+=`<div class='dc' style='height:${HT}px'>${hi>lo?`<div class='off' style='top:${(lo-R0)*PX}px;height:${(hi-lo)*PX}px;opacity:.45'></div>`:''}`;
-const all=[...S.classes.map((c,i)=>({ty:'Class',t:c[3],d:c[0],s:c[1],e:c[2],i})),...S.slots.map(x=>({ty:'Task',t:lab(x),d:x.d,s:x.s,e:x.e,id:x.id,k:kOf(x)}))].filter(o=>o.d==d);
+const all=[...S.classes.map((c,i)=>({ty:'Class',t:c[3],d:c[0],s:c[1],e:c[2],i})),...sv.map(x=>({ty:'Task',t:lab(x),d:x.d-W0,s:x.s,e:x.e,id:x.id,k:kOf(x)}))].filter(o=>o.d==d);
 const its=all.filter(o=>o.e>R0&&o.s<R1);hid+=all.length-its.length;its.forEach(o=>{o.cs=Math.max(o.s,R0);o.ce=Math.min(o.e,R1)});its.sort((a,b)=>a.cs-b.cs||a.ce-b.ce);
 const cl=[];its.forEach(o=>{const g=cl[cl.length-1];if(g&&o.cs<g.e){g.it.push(o);g.e=Math.max(g.e,o.ce)}else cl.push({s:o.cs,e:o.ce,it:[o]})});
 cl.forEach(g=>{const top=(g.s-R0)*PX+1,ht=(g.e-g.s)*PX-2,n=g.it.length;
-if(n>1)h+=`<div class='bl r cx' data-a='mv' data-d='${d}' data-s='${g.s}' data-e='${g.e}' title='Click to see all' style='top:${top}px;height:${ht}px'><b>! ${n} events</b>${g.it.slice(0,2).map(o=>o.t).join(' · ')}${n>2?' · +'+(n-2)+' more':''}<div style='text-decoration:underline'>View all</div></div>`;
+if(n>1)h+=`<div class='bl r cx' data-a='mv' data-d='${W0+d}' data-s='${g.s}' data-e='${g.e}' title='Click to see all' style='top:${top}px;height:${ht}px'><b>! ${n} events</b>${g.it.slice(0,2).map(o=>o.t).join(' · ')}${n>2?' · +'+(n-2)+' more':''}<div style='text-decoration:underline'>View all</div></div>`;
 else{const o=g.it[0];if(o.ty=='Class')h+=`<div class='bl f' data-a='cls' data-i='${o.i}' title='Class: click to edit' style='top:${top}px;height:${ht}px'><b>${o.t}</b>Class</div>`;else{const cf=conf(S.slots.find(y=>y.id==o.id)).length;h+=`<div class='bl ${o.k} ${cf?'cx':''}' data-a='sd' data-id='${o.id}' style='top:${top}px;height:${ht}px'><b>${cf?'! ':''}${o.t}</b>${tm(o.s)}–${tm(o.e)}</div>`}}});
 h+=`</div>`}
-return hdr('Week of 30 Nov',`${S.slots.length} time slots assigned · ${S.slots.filter(x=>conf(x).length).length} colliding · showing ${tm(R0)}–${tm(R1)}`,`<button class='btn' data-a='asl'>+ Assign time</button><button class='btn o' data-a='tt'>Edit timetable</button><button class='btn o' data-a='addc'>+ Class</button>`)+h+`</div></div><div class='sub'>Overlapping events share one red block. Click it to see them all. Other blocks: green is on track, amber still needs time, red is late or clashing, blue-grey is a class.${hid?` ${hid} event${hid>1?'s':''} outside your working hours ${hid>1?'are':'is'} hidden. Change the hours on the Availability page to see ${hid>1?'them':'it'}.`:''}</div>`+wkSummary(pl)}
+return hdr('Week of '+dm(W0),`${sv.length} time slot${sv.length==1?'':'s'} assigned · ${sv.filter(x=>conf(x).length).length} colliding · showing ${tm(R0)}–${tm(R1)}`,`<div class='wknav'><button class='btn o' data-a='week' data-n='-1' aria-label='Previous week'>‹</button><button class='btn o' data-a='week' data-n='0' ${WEEK==null||WEEK==monOf(today())?'disabled':''}>This week</button><button class='btn o' data-a='week' data-n='1' aria-label='Next week'>›</button></div><button class='btn' data-a='asl'>+ Assign time</button><button class='btn o' data-a='tt'>Edit timetable</button><button class='btn o' data-a='addc'>+ Class</button>`)+h+`</div></div><div class='sub'>Overlapping events share one red block. Click it to see them all. Other blocks: green is on track, amber still needs time, red is late or clashing, blue-grey is a class.${hid?` ${hid} event${hid>1?'s':''} outside your working hours ${hid>1?'are':'is'} hidden. Change the hours on the Availability page to see ${hid>1?'them':'it'}.`:''}</div>`+wkSummary(pl)}
 S.classes=CL.map(c=>c.slice());load();if(S.tt!=='rhinos'){S.classes=CL.map(c=>c.slice());S.tt='rhinos'}
 if(!S.fresh){S.projects=[];S.tasks=[];S.classes=[];S.slots=[];S.dis={};S.fresh=1}if(!S.slots)S.slots=[];
 
@@ -395,13 +396,13 @@ const ST={ready:false,t:null},NOSYNC=['classes','view'];
 async function loadState(){if(!sb||!AUTH.id)return;
  const {data,error}=await sb.from('user_state').select('data').eq('user_id',AUTH.id).maybeSingle();
  if(error){toast('Could not load your saved data: '+error.message);return}
- if(data&&data.data&&Object.keys(data.data).length){const d=data.data;NOSYNC.forEach(k=>delete d[k]);Object.assign(S,d)}
+ if(data&&data.data&&Object.keys(data.data).length){const d=data.data;NOSYNC.forEach(k=>delete d[k]);S.dv=d.dv;Object.assign(S,d);upgradeDates()}
  ST.ready=true;if(!data)syncState()}
 async function syncState(){if(!sb||!AUTH.id||!ST.ready)return;const d={};for(const k in S)if(!NOSYNC.includes(k))d[k]=S[k];
  const {error}=await sb.from('user_state').upsert({user_id:AUTH.id,data:d});if(error)toast('Could not save your changes: '+error.message)}
 function save(){if(!USER)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(DB.t);DB.t=setTimeout(syncClasses,500);clearTimeout(ST.t);ST.t=setTimeout(syncState,800)}
 async function startApp(){USER=AUTH.email;DB.ready=false;DB.snap=new Map();ST.ready=false;resetS();KEY='cadence-v3-u:'+USER;load();
- if(!S.fresh){S.projects=[];S.tasks=[];S.classes=[];S.slots=[];S.dis={};S.fresh=1}if(!S.slots)S.slots=[];if(!S.classes)S.classes=[];if(!S.habits)S.habits=[];
+ if(!S.fresh){S.projects=[];S.tasks=[];S.classes=[];S.slots=[];S.dis={};S.fresh=1}if(!S.slots)S.slots=[];if(!S.classes)S.classes=[];if(!S.habits)S.habits=[];upgradeDates();
  document.querySelectorAll('.auth,.land').forEach(x=>x.remove());render();await Promise.all([loadClasses(),loadState()]);if(!S.slots)S.slots=[];if(!S.habits)S.habits=[];render()}
 function authMsg(m,ok){const e=document.getElementById('aerr');if(!e)return;e.textContent=m;e.style.color=ok?'var(--gi)':''}
 const RATE='Too many emails requested. Wait a few minutes, then try again.';
@@ -435,5 +436,7 @@ async function boot(){const hp=new URLSearchParams(HASH0.slice(1)),qp=new URLSea
  if(AUTH.id&&fromLink)return startApp();
  if(linkErr&&!AUTH.id){const code=hp.get('error_code')||qp.get('error_code'),d=(hp.get('error_description')||qp.get('error_description')||'').replace(/[+]/g,' ');
   showAuth(code=='otp_expired'?'forgot':'login');authMsg(code=='otp_expired'?'That link has expired or was replaced by a newer email. Request a new one below.':'That link did not work: '+(d||linkErr))}}
+// A tab left open overnight moves on to the new day when it is next looked at.
+let SEEN=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&USER&&SEEN!=today()){SEEN=today();render()}});
 boot();
 </script></body></html>
