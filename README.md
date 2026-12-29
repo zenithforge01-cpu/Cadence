@@ -8,7 +8,6 @@ A calm weekly planner for students. Enter your class timetable once, create proj
 - Email and password accounts (Supabase Auth)
 - Personal class timetable saved to your account and available on any device
 - Projects and tasks with progress, and project deadlines that update from their tasks
-- Courses as labels: tasks are grouped and filtered by course, with a type such as assignment, lab manual or presentation, and need no project
 - Calendar that shows your working hours, with overlapping events grouped into one block
 - Deadline list for overdue work, clashes and milestones, most urgent first
 - Works on phone, tablet and desktop
