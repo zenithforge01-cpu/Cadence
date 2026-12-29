@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 : "${KEYSTORE:?Set KEYSTORE to your signing key file}" "${KEYSTORE_PASS:?Set KEYSTORE_PASS to its password}"
 export KEYSTORE_PASS
-VERSION_CODE=1 VERSION_NAME=1.0
+VERSION_CODE=2 VERSION_NAME=1.1
 B=build; C=.cache; rm -rf $B; mkdir -p $B/{classes,gen,assets,res/values} $C
 get(){ # file, address, sha256: download once and refuse anything unexpected
   [ -f "$C/$1" ] || curl -fsSL -o "$C/$1" "$2"

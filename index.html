@@ -147,6 +147,27 @@ td{padding:10px 6px;border-top:1px solid var(--line);font-size:14px}td:last-chil
 .lft h2{margin:0 0 10px;font-size:28px}.lft p{margin:0;font-size:16px;max-width:52ch;color:var(--mute)}
 .lfoot{border-top:1px solid var(--line);padding:22px var(--gut) 32px}
 
+/* Hover and press. Buttons fill from where the pointer enters, like spreading water. */
+.btn,.x{position:relative;overflow:hidden;isolation:isolate;transition:transform .2s,box-shadow .2s,border-color .2s}
+.btn::before,.x::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.55);clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .45s ease-out}
+.btn.o::before,.x::before{background:var(--light)}.auth .x::before{display:none}
+.card,.fc{transition:transform .25s,box-shadow .25s}.bl[data-a],.tc:not([style]){transition:transform .15s,box-shadow .15s}.hwd i{transition:transform .2s}
+nav button[data-v]{transition:color .2s,border-color .2s}
+@media(hover:hover){
+ .btn:not([disabled]):hover,.x:hover{transform:translateY(-1px);box-shadow:0 4px 10px -4px rgba(60,35,15,.45)}.auth .x:hover{transform:none;box-shadow:none}
+ .btn:not([disabled]):hover::before,.x:hover::before{clip-path:circle(150% at var(--x,50%) var(--y,50%))}
+ .grid3>.card:hover,.fc:hover{transform:translateY(-3px);box-shadow:0 12px 22px -14px rgba(60,35,15,.6)}
+ .bl[data-a]:hover{transform:scale(1.02);box-shadow:0 5px 12px -5px rgba(60,35,15,.55);z-index:2}.bl.cx[data-a]:hover{box-shadow:inset 0 0 0 2px var(--rb),0 5px 12px -5px rgba(60,35,15,.55)}
+ .hwd:hover:not([disabled]) i{transform:scale(1.12)}
+ nav button[data-v]:not(.on):hover{border-color:var(--light)}}
+.btn:not([disabled]):active,.x:active,.hwd:not([disabled]):active i,.bl[data-a]:active{transform:scale(.96)}
+
+/* Page change: a drop lands where you tapped and spreads into the next page */
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root),::view-transition-new(drop),::view-transition-old(drop),::view-transition-group(drop){animation:none;mix-blend-mode:normal}
+.drop{position:fixed;inset:0;z-index:40;overflow:hidden;pointer-events:none;view-transition-name:drop}
+.drop i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,transparent 84%,rgba(255,255,255,.6) 91%,rgba(36,97,128,.45) 97%,transparent)}
+
 @media(max-width:1000px){.ue{display:none}.sum{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.lft{grid-template-columns:minmax(0,1fr)}nav button[data-v]{padding-left:8px;padding-right:8px;font-size:14px}}
 @media(max-width:760px){
@@ -166,7 +187,7 @@ td{padding:10px 6px;border-top:1px solid var(--line);font-size:14px}td:last-chil
  .lh .sub{display:none}.lhero{padding-top:28px}.lweek .cg{min-width:0;grid-template-columns:44px repeat(3,minmax(0,1fr))}.lweek .cg>:is(:nth-child(5),:nth-child(6),:nth-child(11),:nth-child(12)){display:none}.lweek{padding:8px}}
 @media(max-width:560px){.mo{align-items:flex-end;padding:0}.md{width:100%!important;border-radius:8px 8px 0 0;max-height:88vh}}
 @media(pointer:coarse){.btn{padding:12px 16px}.btn.o{padding:10px 13px}.x{padding:8px 12px}input[type=checkbox]{width:21px;height:21px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
 
 /* Icons for the phone tab bar */
 :root{--ic-cal:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4.4 6.6c3.6-.5 11.5-.6 15.2.1.5 3.6.4 9.4-.1 12.6-3.7.5-11.4.6-15 0-.6-3.4-.5-9.2-.1-12.7z%22/%3E%3Cpath d=%22M8 3.8c.2 1 .1 2-.1 3M16 3.6c-.2 1.1-.1 2.2.1 3.2M4.6 10.4c4.8.4 10-.3 14.8.1M8.6 14.8l1.7 1.6 3.3-3.4%22/%3E%3C/svg%3E');--ic-pro:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3.6 7.6c0-1 .7-1.7 1.7-1.7h3.9l1.9 2.1h7.6c1 0 1.7.7 1.7 1.7v7.4c0 1-.7 1.8-1.8 1.8H5.4c-1 0-1.8-.8-1.8-1.8z%22/%3E%3Cpath d=%22M7.2 13.6c3 .4 6.1.3 9.4-.2%22/%3E%3C/svg%3E');--ic-tsk:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4.4 7.2l1.6 1.7 2.5-2.9M11.2 7.6c2.7.3 5.3.1 8.2-.1M4.4 12.4l1.6 1.7 2.5-2.9M11.2 12.8c2.7.3 5.3.1 8.2-.1M4.4 17.6l1.6 1.7 2.5-2.9M11.2 18c2.7.3 5.3.1 8.2-.1%22/%3E%3C/svg%3E');--ic-crd:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3.8 6.4c4.5-.6 11.9-.6 16.4 0 .6 3.2.5 8.7 0 11.4-4.4.6-12 .6-16.4 0-.6-3-.5-8.6 0-11.4z%22/%3E%3Cpath d=%22M12 9.2c-.1 1.4.1 2.8 0 4M12 15.8v.3%22/%3E%3C/svg%3E');--ic-av:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3.9c4.5-.1 8.2 3.5 8.1 8.1-.1 4.6-3.6 8.2-8.2 8.2-4.5-.1-8.2-3.7-8.1-8.3.1-4.4 3.6-8 8.2-8z%22/%3E%3Cpath d=%22M12 7.9v4.4l3.1 1.9%22/%3E%3C/svg%3E');--ic-hab:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 12a8 8 0 1 1-2.4-5.7%22/%3E%3Cpath d=%22M20 4.5v4h-4%22/%3E%3Cpath d=%22M8.6 12.4l2.3 2.3 4.6-4.7%22/%3E%3C/svg%3E')}
@@ -238,6 +259,20 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-h]');if(!
 function syncDue(){S.projects.forEach(p=>{if(p.auto){const d=S.tasks.filter(t=>t.p==p.id&&t.due!=null).map(t=>t.due);p.due=d.length?Math.max(...d):NODUE}})}
 // Saves from before real dates used 99 for "no date". Runs once per account.
 function upgradeDates(){if(S.dv)return;[...S.projects,...S.tasks].forEach(o=>{if(o.due!=null&&o.due>=99)o.due=NODUE});S.dv=1}
+// Runs change() behind a spreading water drop that starts at the click, or at the middle of el.
+// Browsers without view transitions, and people who ask for less motion, just get the change.
+function drop(change,el,ev){
+ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return change();
+ const b=el&&el.isConnected?el.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight},tap=ev&&ev.detail>0;
+ const x=tap?ev.clientX:b.left+b.width/2,y=tap?ev.clientY:b.top+b.height/2,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ const w=document.createElement('div');w.className='drop';w.innerHTML='<i></i><i></i><i></i>';
+ const t=document.startViewTransition(()=>{document.querySelectorAll('.drop').forEach(o=>o.remove());change();document.body.appendChild(w)}),at=n=>`circle(${n}px at ${x}px ${y}px)`;
+ t.ready.then(()=>{
+  document.documentElement.animate([{clipPath:at(0),easing:'ease-out'},{clipPath:at(24),offset:.16,easing:'ease-in-out'},{clipPath:at(15),offset:.28,easing:'cubic-bezier(.45,0,.2,1)'},{clipPath:at(r)}],{duration:700,fill:'both',pseudoElement:'::view-transition-new(root)'});
+  [...w.children].forEach((i,n)=>{i.style.cssText=`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px`;
+   i.animate([{transform:'scale(0)',opacity:1},{transform:`scale(${1.04-n*.26})`,opacity:n?0:.5}],{duration:500,delay:200+n*50,fill:'both',easing:'cubic-bezier(.45,0,.2,1)'})})}).catch(()=>{});
+ t.finished.catch(()=>{}).then(()=>w.remove())}
+document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('.btn,.x');if(!b||b.contains(e.relatedTarget))return;const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')});
 function render(){
  syncDue();save();const pl=plan(),st=stats(pl),v=S.view;
  document.getElementById('nav').innerHTML=`<div class="logo"><i></i>Cadence</div>`+[['cal','Calendar'],['pro','Projects'],['tsk','Tasks'],['hab','Habits'],['crd','Deadline cards'],['av','Availability']].map(([k,l])=>`<button class="${v==k?'on':''}" data-a="nav" data-v="${k}" title="${l}" aria-label="${l}">${l}</button>`).join('')+`<div class='ub'><span class='ue'>${USER||''}</span><button class='x' data-a='logout'>Log out</button></div>`;
@@ -249,11 +284,11 @@ function addTask(txt){txt=txt.trim().replace(/[<>]/g,'');if(!txt)return;if(!S.pr
  if(dy)t.due=today()+wd(['mon','tue','wed','thu','fri','sat','sun'].indexOf(dy[1].toLowerCase())-today());S.tasks.push(t);render();toast('Added to '+p.name+(dy?', due '+dl(t.due):''))}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=+el.dataset.id,t=S.tasks.find(x=>x.id==id);
  if(a=='week'){const n=+el.dataset.n;WEEK=n?viewMon()+7*n:null;render()}
- else if(a=='nav'){S.view=el.dataset.v;render()}
+ else if(a=='nav'){if(S.view!=el.dataset.v){S.view=el.dataset.v;drop(()=>{render();scrollTo(0,0)},el,e)}}
  else if(a=='del'){S.tasks=S.tasks.filter(x=>x.id!=id);render()}
  else if(a=='addq')addTask(document.getElementById('q').value)
  else if(a=='addp')projForm(null);
- else if(a=='addt')taskForm(null,el.dataset.id?id:null);else if(a=='edt')taskForm(id);else if(a=='edp')projForm(id);else if(a=='cls')clsForm(+el.dataset.i);else if(a=='addc')clsForm(-1);else if(a=='logout'){if(sb)sb.auth.signOut();AUTH={};USER=null;resetS();document.getElementById('nav').innerHTML='';document.getElementById('main').innerHTML='';showLanding()}else if(a=='delp'){if(el.dataset.arm){delProject(id);render();toast('Project deleted')}else{el.dataset.arm=1;el.textContent='Confirm delete';setTimeout(()=>{if(el.isConnected){delete el.dataset.arm;el.textContent='Delete'}},3000)}}else if(a=='mv')multi(+el.dataset.d,+el.dataset.s,+el.dataset.e);else if(a=='sd')detail(id);else if(a=='se')slotForm(id);else if(a=='as')slotForm(null,id);else if(a=='asl')slotForm(null);else if(a=='tt')ttEditor();else if(a=='reset'){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else if(a=='dis'){S.dis[el.dataset.key]=1;render()}
+ else if(a=='addt')taskForm(null,el.dataset.id?id:null);else if(a=='edt')taskForm(id);else if(a=='edp')projForm(id);else if(a=='cls')clsForm(+el.dataset.i);else if(a=='addc')clsForm(-1);else if(a=='logout'){if(sb)sb.auth.signOut();AUTH={};USER=null;resetS();drop(()=>{document.getElementById('nav').innerHTML='';document.getElementById('main').innerHTML='';showLanding()},el,e)}else if(a=='delp'){if(el.dataset.arm){delProject(id);render();toast('Project deleted')}else{el.dataset.arm=1;el.textContent='Confirm delete';setTimeout(()=>{if(el.isConnected){delete el.dataset.arm;el.textContent='Delete'}},3000)}}else if(a=='mv')multi(+el.dataset.d,+el.dataset.s,+el.dataset.e);else if(a=='sd')detail(id);else if(a=='se')slotForm(id);else if(a=='as')slotForm(null,id);else if(a=='asl')slotForm(null);else if(a=='tt')ttEditor();else if(a=='reset'){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else if(a=='dis'){S.dis[el.dataset.key]=1;render()}
  else if(a=='rst'){S.dis={};render()}
  else if(a=='push'){const p=proj(id),late=p.due;S.tasks.forEach(x=>{if(x.p==id&&x.due!=null&&(x.due>=late||slotsOf(x.id).some(y=>y.d>x.due)))x.due++});if(!p.auto)p.due++;render();toast('Deadline moved 1 day')}
  else if(a=='cut'){const o=S.tasks.filter(x=>x.p==id&&!x.done).sort((x,y)=>y.h-x.h)[0];if(o){S.tasks=S.tasks.filter(x=>x.id!=o.id);render();toast('Removed “'+o.t+'” from scope')}}});
@@ -346,7 +381,7 @@ const T={login:['Log in','',em+pwf('ap','Password','current-password','Your pass
 const foot=mode=='newpw'?'':mode=='forgot'?`<div class='sub' style='text-align:center'><button class='x' style='text-decoration:underline' data-au='to-login'>Back to log in</button></div>`:`<div class='sub' style='text-align:center'>${su?'Already have an account?':'New here?'} <button class='x' style='text-decoration:underline' data-au='sw'>${su?'Log in':'Sign up'}</button></div>`;
 el.innerHTML=`<div class='card ac'><div class='logo'><i></i>Cadence</div>${mode=='newpw'?'':`<button class='x' data-au='home' style='align-self:flex-start'>← Back to home</button>`}<h1>${T[0]}</h1>${T[1]?`<div class='sub'>${T[1]}</div>`:''}${T[2]}<div id='aerr' class='aerr'></div><button class='btn' data-au='go'>${T[3]}</button>${foot}<div class='sub' style='font-size:12px'>Your account and planner are stored with Supabase.</div></div>`;
 el.onclick=ev=>{const t=ev.target.closest('[data-au]'),b=t&&t.dataset.au;if(b=='eye'){ev.preventDefault();const i=t.parentNode.querySelector('input'),on=i.type=='password';i.type=on?'text':'password';t.innerHTML=EYE[on?1:0];t.setAttribute('aria-pressed',on);t.setAttribute('aria-label',on?'Hide password':'Show password');t.title=on?'Hide password':'Show password';i.focus();return}
- if(b=='home'){el.remove();if(!document.querySelector('.land'))showLanding()}else if(b=='sw')showAuth(su?'login':'signup');else if(b=='forgot'){const v=document.getElementById('ae').value;showAuth('forgot');document.getElementById('ae').value=v}else if(b=='to-login')showAuth('login');else if(b=='go')submitAuth(mode)};
+ if(b=='home')drop(()=>{el.remove();if(!document.querySelector('.land'))showLanding()},t,ev);else if(b=='sw')showAuth(su?'login':'signup');else if(b=='forgot'){const v=document.getElementById('ae').value;showAuth('forgot');document.getElementById('ae').value=v}else if(b=='to-login')showAuth('login');else if(b=='go')submitAuth(mode)};
 el.onkeydown=ev=>{if(ev.key=='Enter'&&!ev.target.closest('.eye')&&!ev.target.closest('.x'))submitAuth(mode)};
 document.body.appendChild(el);(document.getElementById('ae')||document.getElementById('ap')).focus()}
 function showLanding(){let me=null;me=AUTH.email||null;document.querySelectorAll('.land').forEach(x=>x.remove());const el=document.createElement('div');el.className='land';
@@ -360,7 +395,7 @@ function showLanding(){let me=null;me=AUTH.email||null;document.querySelectorAll
 `<section class='lhero'><h1>Fit your deadlines around your classes</h1><p>Enter your timetable once, add your projects, and choose when to work on each task. Cadence shows you what clashes and what still needs time.</p>${me?`<button class='btn' data-l='open'>Open your planner</button>`:`<button class='btn' data-l='signup'>Create an account</button>`}</section>`+
 week+`<div class='sub lcap'>A sample week</div>`+
 `<section class='lsec'>${F.map(([t,d,x])=>`<div class='lft'><div><h2>${t}</h2><p>${d}</p></div><div>${x}</div></div>`).join('')}</section><footer class='sub lfoot'>Cadence is a student project. Your account and planner are stored with Supabase.</footer>`;
-el.onclick=ev=>{const b=ev.target.closest('[data-l]');if(!b)return;const k=b.dataset.l;if(k=='open')startApp(me);else if(k=='logout'){sb.auth.signOut().then(()=>{AUTH={};showLanding()})}else showAuth(k)};
+el.onclick=ev=>{const b=ev.target.closest('[data-l]');if(!b)return;const k=b.dataset.l;if(k=='open')drop(()=>{startApp()},b,ev);else if(k=='logout'){sb.auth.signOut().then(()=>{AUTH={};showLanding()})}else drop(()=>showAuth(k),b,ev)};
 document.body.appendChild(el)}
 function delProject(id){const ids=S.tasks.filter(t=>t.p==id).map(t=>t.id);S.slots=S.slots.filter(x=>!ids.includes(x.tid)&&x.p!=id);S.tasks=S.tasks.filter(t=>t.p!=id);S.projects=S.projects.filter(p=>p.id!=id)}
 function cal(pl){const st=stats(),W0=viewMon(),sv=S.slots.filter(inView),nd=S.weekend||sv.some(x=>x.d>=W0+5)?7:5,R0=S.start,R1=S.end,PX=40,HT=(R1-R0)*PX,kOf=x=>{const s=st.find(s=>s.p.id==pOf(x));return s?s.k:'f'};let hid=0;
@@ -418,7 +453,7 @@ async function submitAuth(mode){const err=authMsg,val=id=>{const x=document.getE
  if((mode=='signup'||mode=='newpw')&&pw.length<8)return err('Password must be at least 8 characters.');
  if((mode=='signup'||mode=='newpw')&&pw!==val('ac'))return err('Passwords do not match.');
  if(!sb)return err('Could not reach Supabase. Check your internet connection and reload.');
- const go=u=>{AUTH={id:u.id,email:u.email};startApp()};
+ const go=u=>{AUTH={id:u.id,email:u.email};drop(()=>{startApp()},document.querySelector('.auth [data-au=go]'))};
  try{if(mode=='signup'){const {data,error}=await sb.auth.signUp({email,password:pw});
    if(error)return err(/already registered/i.test(error.message)?'An account with this email already exists. Log in instead.':error.status==429?RATE:error.message);
    if(data.session)return go(data.user);
