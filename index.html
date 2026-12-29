@@ -48,7 +48,7 @@ input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--accent)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* App shell */
-#app{min-height:100vh}
+.app{min-height:100vh}
 nav{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:2px;background:var(--surf);border-bottom:1px solid var(--line);padding:0 max(20px,calc((100% - 1280px)/2));overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav .logo{padding-right:18px;flex:none}
@@ -163,15 +163,15 @@ nav button[data-v]{transition:color .2s,border-color .2s}
 .btn:not([disabled]):active,.x:active,.hwd:not([disabled]):active i,.bl[data-a]:active{transform:scale(.96)}
 
 /* Page change: a drop lands where you tapped and spreads into the next page */
-::view-transition{pointer-events:none}
-::view-transition-old(root),::view-transition-new(root),::view-transition-new(drop),::view-transition-old(drop),::view-transition-group(drop){animation:none;mix-blend-mode:normal}
-.drop{position:fixed;inset:0;z-index:40;overflow:hidden;pointer-events:none;view-transition-name:drop}
-.drop i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,transparent 84%,rgba(255,255,255,.6) 91%,rgba(36,97,128,.45) 97%,transparent)}
+.was{position:fixed;inset:0;z-index:38;overflow:hidden;pointer-events:none;background:var(--bg)}
+.app.next{position:relative;background:var(--bg)}.next{z-index:39!important}
+.drop{position:fixed;inset:0;z-index:40;overflow:hidden;pointer-events:none}
+.drop i{position:absolute;width:320px;height:320px;margin:-160px;border-radius:50%;will-change:transform,opacity;transform:scale(0);background:radial-gradient(closest-side,transparent 84%,rgba(255,255,255,.6) 91%,rgba(36,97,128,.45) 97%,transparent)}
 
 @media(max-width:1000px){.ue{display:none}.sum{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.lft{grid-template-columns:minmax(0,1fr)}nav button[data-v]{padding-left:8px;padding-right:8px;font-size:14px}}
 @media(max-width:760px){
- #app:before{content:'';position:fixed;top:0;left:0;right:0;height:calc(52px + env(safe-area-inset-top,0px));background:var(--surf);border-bottom:1px solid var(--line);z-index:4}
+ .app:before{content:'';position:fixed;top:0;left:0;right:0;height:calc(52px + env(safe-area-inset-top,0px));background:var(--surf);border-bottom:1px solid var(--line);z-index:4}
  nav{position:fixed;top:auto;left:0;right:0;bottom:0;gap:0;padding:0 4px env(safe-area-inset-bottom,0px);border-top:1px solid var(--line);border-bottom:0;overflow:visible}
  nav .logo{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:16px;padding:0}
  nav button[data-v]{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;border-bottom:0;border-top:3px solid transparent;padding:7px 0 8px;font-size:11px;line-height:1.1;white-space:normal}
@@ -192,7 +192,7 @@ nav button[data-v]{transition:color .2s,border-color .2s}
 /* Icons for the phone tab bar */
 :root{--ic-cal:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4.4 6.6c3.6-.5 11.5-.6 15.2.1.5 3.6.4 9.4-.1 12.6-3.7.5-11.4.6-15 0-.6-3.4-.5-9.2-.1-12.7z%22/%3E%3Cpath d=%22M8 3.8c.2 1 .1 2-.1 3M16 3.6c-.2 1.1-.1 2.2.1 3.2M4.6 10.4c4.8.4 10-.3 14.8.1M8.6 14.8l1.7 1.6 3.3-3.4%22/%3E%3C/svg%3E');--ic-pro:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3.6 7.6c0-1 .7-1.7 1.7-1.7h3.9l1.9 2.1h7.6c1 0 1.7.7 1.7 1.7v7.4c0 1-.7 1.8-1.8 1.8H5.4c-1 0-1.8-.8-1.8-1.8z%22/%3E%3Cpath d=%22M7.2 13.6c3 .4 6.1.3 9.4-.2%22/%3E%3C/svg%3E');--ic-tsk:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4.4 7.2l1.6 1.7 2.5-2.9M11.2 7.6c2.7.3 5.3.1 8.2-.1M4.4 12.4l1.6 1.7 2.5-2.9M11.2 12.8c2.7.3 5.3.1 8.2-.1M4.4 17.6l1.6 1.7 2.5-2.9M11.2 18c2.7.3 5.3.1 8.2-.1%22/%3E%3C/svg%3E');--ic-crd:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3.8 6.4c4.5-.6 11.9-.6 16.4 0 .6 3.2.5 8.7 0 11.4-4.4.6-12 .6-16.4 0-.6-3-.5-8.6 0-11.4z%22/%3E%3Cpath d=%22M12 9.2c-.1 1.4.1 2.8 0 4M12 15.8v.3%22/%3E%3C/svg%3E');--ic-av:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3.9c4.5-.1 8.2 3.5 8.1 8.1-.1 4.6-3.6 8.2-8.2 8.2-4.5-.1-8.2-3.7-8.1-8.3.1-4.4 3.6-8 8.2-8z%22/%3E%3Cpath d=%22M12 7.9v4.4l3.1 1.9%22/%3E%3C/svg%3E');--ic-hab:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 12a8 8 0 1 1-2.4-5.7%22/%3E%3Cpath d=%22M20 4.5v4h-4%22/%3E%3Cpath d=%22M8.6 12.4l2.3 2.3 4.6-4.7%22/%3E%3C/svg%3E')}
 nav button[data-v=cal]{--ic:var(--ic-cal)}nav button[data-v=pro]{--ic:var(--ic-pro)}nav button[data-v=tsk]{--ic:var(--ic-tsk)}nav button[data-v=crd]{--ic:var(--ic-crd)}nav button[data-v=av]{--ic:var(--ic-av)}nav button[data-v=hab]{--ic:var(--ic-hab)}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script></head><body><div id="app"><nav id="nav"></nav><main id="main"></main></div><div id="toast"></div>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script></head><body><div id="app" class="app"><nav id="nav"></nav><main id="main"></main></div><div id="toast"></div>
 <script>
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],sum=a=>a.reduce((x,y)=>x+y,0);
 // Due dates and time slots are stored as whole days since Monday 30 Nov 2026 (day 0). NODUE means no date.
@@ -260,18 +260,26 @@ function syncDue(){S.projects.forEach(p=>{if(p.auto){const d=S.tasks.filter(t=>t
 // Saves from before real dates used 99 for "no date". Runs once per account.
 function upgradeDates(){if(S.dv)return;[...S.projects,...S.tasks].forEach(o=>{if(o.due!=null&&o.due>=99)o.due=NODUE});S.dv=1}
 // Runs change() behind a spreading water drop that starts at the click, or at the middle of el.
-// Browsers without view transitions, and people who ask for less motion, just get the change.
+// A copy of the old page stays put while the real new page opens over it through a growing circle.
+// Deliberately avoids startViewTransition: it can flash black on Android while it captures the page.
+let endDrop=null;const topPage=()=>document.querySelector('body>.auth')||document.querySelector('body>.land')||document.getElementById('app');
 function drop(change,el,ev){
- if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return change();
+ if(endDrop)endDrop();
+ if(!document.body.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return change();
  const b=el&&el.isConnected?el.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight},tap=ev&&ev.detail>0;
  const x=tap?ev.clientX:b.left+b.width/2,y=tap?ev.clientY:b.top+b.height/2,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
- const w=document.createElement('div');w.className='drop';w.innerHTML='<i></i><i></i><i></i>';
- const t=document.startViewTransition(()=>{document.querySelectorAll('.drop').forEach(o=>o.remove());change();document.body.appendChild(w)}),at=n=>`circle(${n}px at ${x}px ${y}px)`;
- t.ready.then(()=>{
-  document.documentElement.animate([{clipPath:at(0),easing:'ease-out'},{clipPath:at(24),offset:.16,easing:'ease-in-out'},{clipPath:at(15),offset:.28,easing:'cubic-bezier(.45,0,.2,1)'},{clipPath:at(r)}],{duration:700,fill:'both',pseudoElement:'::view-transition-new(root)'});
-  [...w.children].forEach((i,n)=>{i.style.cssText=`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px`;
-   i.animate([{transform:'scale(0)',opacity:1},{transform:`scale(${1.04-n*.26})`,opacity:n?0:.5}],{duration:500,delay:200+n*50,fill:'both',easing:'cubic-bezier(.45,0,.2,1)'})})}).catch(()=>{});
- t.finished.catch(()=>{}).then(()=>w.remove())}
+ const from=topPage(),copy=from.cloneNode(true),was=document.createElement('div'),w=document.createElement('div'),sy=scrollY;
+ was.className='was';was.inert=true;was.setAttribute('aria-hidden','true');was.appendChild(copy);w.className='drop';w.innerHTML='<i></i><i></i><i></i>';
+ // Note the old scroll positions, including the sideways one of the calendar, then switch, then put the copy back over it
+ const c=[copy,...copy.querySelectorAll('*')],moved=[from,...from.querySelectorAll('*')].map((e,i)=>[c[i],e.scrollTop,e.scrollLeft]).filter(m=>m[1]||m[2]);
+ c.forEach(e=>e.removeAttribute('id'));change();document.body.append(was,w);
+ was.scrollTop=sy;moved.forEach(([e,t,l])=>{e.scrollTop=t;e.scrollLeft=l});
+ const next=topPage(),o=next.getBoundingClientRect(),at=n=>`circle(${n}px at ${x-o.left}px ${y-o.top}px)`;next.classList.add('next');
+ const main=next.animate([{clipPath:at(0),easing:'ease-out'},{clipPath:at(24),offset:.16,easing:'ease-in-out'},{clipPath:at(15),offset:.28,easing:'cubic-bezier(.45,0,.2,1)'},{clipPath:at(r)}],{duration:650,fill:'both'});
+ [...w.children].forEach((i,n)=>{i.style.left=x+'px';i.style.top=y+'px';
+  i.animate([{transform:'scale(0)',opacity:1},{transform:`scale(${(1.04-n*.26)*r/160})`,opacity:n?0:.5}],{duration:468,delay:182+n*50,fill:'both',easing:'cubic-bezier(.45,0,.2,1)'})});
+ const end=endDrop=()=>{if(endDrop==end)endDrop=null;main.cancel();next.classList.remove('next');was.remove();w.remove()};
+ main.onfinish=()=>{if(endDrop==end)end()}}
 document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('.btn,.x');if(!b||b.contains(e.relatedTarget))return;const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')});
 function render(){
  syncDue();save();const pl=plan(),st=stats(pl),v=S.view;
