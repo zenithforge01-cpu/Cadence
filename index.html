@@ -282,8 +282,8 @@ m.innerHTML=`<div class='md' style='width:min(940px,100%)'><div class='row'><b s
 m.onclick=e=>{const t=e.target,b=t.dataset.t;
 if(t===m||b=='x'){m.remove();render()}
 else if(b=='c'){if(t.dataset.arm){S.classes=[];m.remove();render();ttEditor()}else{t.dataset.arm=1;t.textContent='Click again to clear all'}}
-else if(t.dataset.i!=null){clsForm(+t.dataset.i);document.body.lastElementChild.after=ttEditor}
-else if(t.dataset.d!=null){clsForm(-1,[+t.dataset.d,+t.dataset.h]);document.body.lastElementChild.after=ttEditor}};
+else if(t.dataset.i!=null){clsForm(+t.dataset.i);document.body.lastElementChild.then_=ttEditor}
+else if(t.dataset.d!=null){clsForm(-1,[+t.dataset.d,+t.dataset.h]);document.body.lastElementChild.then_=ttEditor}};
 document.body.appendChild(m)}
 const pOf=x=>{const t=S.tasks.find(y=>y.id==x.tid);return t?t.p:x.p};
 const lab=x=>{const t=S.tasks.find(y=>y.id==x.tid);return t?t.t:x.t};
