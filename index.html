@@ -9,7 +9,7 @@
 /* Palette. Change --h, --s and --b (hue, saturation, brightness) and the other three colours follow.
    Accent: hue - 137.5 (the golden angle), brightness 95%. Light: saturation cut by 61.8%, brightness 81%. Dark: brightness x 0.382.
    The accent only goes on things people can click. The --l and --sl lines convert each one to the lightness and saturation hsl() needs. */
-:root{--h:155;--s:.72;--b:.5;
+:root{--h:200;--s:.72;--b:.5;
 --ml:calc(var(--b)*(1 - var(--s)/2));--msl:calc((var(--b) - var(--ml))/min(var(--ml),1 - var(--ml)));
 --al:calc(.95*(1 - var(--s)/2));--asl:calc((.95 - var(--al))/min(var(--al),1 - var(--al)));
 --ls:calc(var(--s)*.382);--ll:calc(.81*(1 - var(--ls)/2));--lsl:calc((.81 - var(--ll))/min(var(--ll),1 - var(--ll)));
@@ -20,9 +20,9 @@
 --dark:hsl(var(--h) calc(var(--dsl)*100%) calc(var(--dl)*100%))}
 /* Surfaces take the main hue. Status colours: g on track, a needs time, r clash or late, f neutral (classes). */
 :root{color-scheme:light;--bg:#fff;--surf:#fff;--pn:hsl(var(--h) 28% 95%);--line:hsl(var(--h) 16% 85%);--edge:hsl(var(--h) 10% 52%);--ink:var(--dark);--mute:hsl(var(--h) 12% 34%);
---gt:var(--light);--gb:var(--main);--gi:var(--dark);--at:#FAEFA8;--ab:#B59300;--ai:#574500;--rt:#FBD9DF;--rb:#C4284A;--ri:#8A1530;--ft:#E5E8EA;--fb:#7C8A91;--fi:#333E44}
+--gt:#CDEBD5;--gb:#2E8B4F;--gi:#1A5730;--at:#FFDDBF;--ab:#D9700F;--ai:#733900;--rt:#FBD9DF;--rb:#C4284A;--ri:#8A1530;--ft:var(--light);--fb:var(--main);--fi:var(--dark)}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:hsl(var(--h) 22% 7%);--surf:hsl(var(--h) 20% 11%);--pn:hsl(var(--h) 17% 17%);--line:hsl(var(--h) 14% 24%);--ink:hsl(var(--h) 20% 95%);--mute:hsl(var(--h) 10% 68%);
---gt:hsl(var(--h) 50% 20%);--gb:var(--light);--gi:var(--light);--at:#443A0D;--ab:#D6B935;--ai:#F3E08C;--rt:#4E1B27;--rb:#EE6480;--ri:#FFB8C6;--ft:#2B3438;--fb:#8A989F;--fi:#D3DBDF}}
+--gt:#1C3D28;--gb:#4DB374;--gi:#A9E3BC;--at:#4D2D12;--ab:#EC8E3C;--ai:#FFCB9E;--rt:#4E1B27;--rb:#EE6480;--ri:#FFB8C6;--ft:hsl(var(--h) 42% 23%);--fb:var(--light);--fi:hsl(var(--h) 45% 86%)}}
 .g{--t:var(--gt);--b:var(--gb);--i:var(--gi)}.a{--t:var(--at);--b:var(--ab);--i:var(--ai)}.r{--t:var(--rt);--b:var(--rb);--i:var(--ri)}.f{--t:var(--ft);--b:var(--fb);--i:var(--fi)}
 
 /* Base */
@@ -34,14 +34,14 @@ h1{margin:0;font-size:28px}
 .sub{color:var(--mute);font-size:13px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row .sp,.hd .sp{flex:1}
 .logo{font-weight:700;font-size:18px;display:flex;gap:9px;align-items:center}
-.logo i{width:28px;height:28px;flex:none;background:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%225%22 fill=%22%230E3122%22/%3E%3Cpath d=%22M21.5 11.4A7.2 7.2 0 1 0 21.5 20.6%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223.2%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2222.6%22 cy=%2216%22 r=%222.2%22 fill=%22%2396CFB7%22/%3E%3C/svg%3E') center/contain no-repeat}
+.logo i{width:28px;height:28px;flex:none;background:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%225%22 fill=%22%230E2531%22/%3E%3Cpath d=%22M21.5 11.4A7.2 7.2 0 1 0 21.5 20.6%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223.2%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2222.6%22 cy=%2216%22 r=%222.2%22 fill=%22%2396BCCF%22/%3E%3C/svg%3E') center/contain no-repeat}
 
 /* Controls */
 button{font:inherit}
-.btn,.x{cursor:pointer;border:1px solid var(--accent);border-radius:5px;background:var(--accent);color:var(--dark);padding:9px 14px;font-size:14px;font-weight:600;line-height:1.2}
+.btn,.x{cursor:pointer;border:1px solid var(--dark);border-radius:5px;background:var(--accent);color:var(--dark);padding:9px 14px;font-size:14px;font-weight:600;line-height:1.2}
 .btn:hover{filter:brightness(1.06)}
 .btn.o,.x{background:var(--surf);color:var(--ink);border-color:var(--line);padding:7px 11px;font-size:13px}
-.btn.o:hover,.x:hover{border-color:var(--accent);filter:none}
+.btn.o:hover,.x:hover{border-color:var(--ink);filter:none}
 .x{padding:4px 9px}
 .auth .x{border:0;background:none;padding:0}
 input,select{font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--edge);border-radius:5px;padding:8px 10px;max-width:100%}
@@ -67,7 +67,7 @@ main{padding:28px max(20px,calc((100% - 1280px)/2)) 48px;display:flex;flex-direc
 .pl{display:inline-block;padding:3px 8px;border-radius:4px;background:var(--pn);color:var(--mute);font-size:12px;margin-right:4px}.pl.k{background:var(--t);color:var(--i)}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px;align-items:start}
 .pb{height:8px;border-radius:2px;background:var(--pn);overflow:hidden;margin:12px 0 7px}.pb i{display:block;height:100%;background:var(--b)}
-.bar{height:12px;border-radius:2px;background:var(--gb)}
+.bar{height:12px;border-radius:2px;background:var(--main)}
 
 /* Calendar */
 .cal{overflow-x:auto;padding:12px}
@@ -121,7 +121,7 @@ td{padding:10px 6px;border-top:1px solid var(--line);font-size:14px}td:last-chil
 .set label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0}
 
 /* Dialogs, timetable editor, toast */
-.mo{position:fixed;inset:0;background:rgba(8,25,17,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:21}
+.mo{position:fixed;inset:0;background:rgba(8,20,27,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:21}
 .md{padding:20px;width:min(420px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .md label,.auth label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.md input[type=checkbox]{align-self:flex-start}
 .tc{min-height:44px;border:1px solid var(--line);border-radius:3px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;padding:2px;cursor:pointer}.tc.f{border-color:var(--t);background:var(--t);color:var(--i);font-weight:600}.tc:not(.f):hover{background:var(--pn)}
@@ -206,7 +206,7 @@ function avail(pl){
 <div class="card"><b>Free hours per day</b>${pl.cap.map((c,d)=>`<div class="row" style="margin-top:10px"><span style="width:34px">${DAYS[d]}</span><div class="bar" style="width:${Math.round(c/mx*200)+4}px"></div><span class="sub">${fh(c)}</span></div>`).join('')}<div class="sub" style="margin-top:12px">Classes and a 1–2 PM lunch break are removed automatically.</div></div><div class='card'><div class='row'><b>Classes (timetable)</b><span class='sp'></span><button class='btn o' data-a='tt'>Edit timetable</button><button class='btn o' data-a='addc'>+ Add class</button></div>${S.classes.map((c,i)=>`<div class='row' style='padding:6px 0'><span style='width:34px'>${DAYS[c[0]]}</span><span style='flex:1'>${c[3]} <span class='sub'>${tm(c[1])}–${tm(c[2])}</span></span><button class='x' data-a='cls' data-i='${i}'>Edit</button></div>`).join('')||`<div class='sub'>No classes.</div>`}<div class='row' style='margin-top:12px'><button class='btn o' data-a='reset'>Reset projects and tasks on this device</button></div></div></div>`}
 function wkSummary(pl){const st=stats(),open=S.tasks.filter(t=>!t.done),sl=S.slots.filter(inView),cl=sl.filter(x=>conf(x).length).length,as=sum(sl.map(x=>x.e-x.s)),un=sum(st.map(s=>s.un)),nx=st.filter(s=>s.open.length&&s.p.due<NODUE).sort((a,b)=>a.p.due-b.p.due)[0];
  return `<div class='sum'><div class='card'>${ovRings()}</div><div class='figs'><div class='wt w1'><span class='sub'>Next deadline</span><b>${nx?nx.p.name:'Nothing due'}</b><span class='sub'>${nx?dl(nx.p.due)+(nx.p.due<today()?' · overdue':'')+' · '+fh(nx.need)+' left':'Add a project to get started'}</span></div><div class='wt'><span class='sub'>Open tasks</span><b>${open.length}</b></div><div class='wt'><span class='sub'>Time assigned</span><b>${fh(as)}</b></div><div class='wt ${cl?'r':''}'><span class='sub'>Clashes</span><b>${cl}</b></div><div class='wt ${un>.01?'a':''}'><span class='sub'>Not assigned</span><b>${fh(un)}</b></div><div class='wt'><span class='sub'>Free hours</span><b>${fh(sum(pl.cap))}</b></div></div></div>`}
-const PC=['#24805A','#3F7FB5','#B59300','#C4486B','#5E7F72','#3A93A8'];
+const PC=['#2F7DA3','#D9700F','#2E8B4F','#C4486B','#7A8B94','#8A6A3A'];
 const REPS=[['daily','Every day'],['wkdays','Every weekday (Mon–Fri)'],['weekly','Once a week (on the day below)']],REPS_T=[['','Does not repeat'],...REPS];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),dow=d=>(d.getDay()+6)%7,WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const hDue=(h,d)=>h.rep=='daily'||(h.rep=='wkdays'&&dow(d)<5)||(h.rep=='weekly'&&dow(d)==h.day);
@@ -357,7 +357,7 @@ function showLanding(){let me=null;me=AUTH.email||null;document.querySelectorAll
  const week=`<div class='card lweek' role='img' aria-label='Sample week in Cadence. Two events overlap on Tuesday and are marked in red.'><div class='cg'><div></div>${WK.map((_,d)=>`<div class='h'><b>${DAYS[d]}</b></div>`).join('')}<div class='tl' style='height:${(H1-H0)*40}px'>${Array.from({length:H1-H0},(_,i)=>`<span style='top:${i*40}px'>${tm(H0+i)}</span>`).join('')}</div>${WK.map(a=>`<div class='dc' style='height:${(H1-H0)*40}px'>${a.map(([t,s,e,k,n])=>`<div class='bl ${k}' style='top:${(s-H0)*40+2}px;height:${(e-s)*40-3}px'><b>${t}</b>${n||(k=='f'?'Class':tm(s)+'–'+tm(e))}</div>`).join('')}</div>`).join('')}</div></div>`;
  const F=[['It tells you when two things collide','Overlapping events turn into one red block. Open it to see what clashes, then move your own work around the class.',`<div class='fc r w'><div><span class='tag'>Clash</span></div><h3>Draft intro collides with 1 other item</h3><p>Tue 12 PM–1:30 PM overlaps DBMS (12 PM–1 PM).</p></div>`],
  ['Deadlines follow your tasks','Give each task a due day and an estimate. The project deadline moves with its latest task, and you can see how many hours still have no slot.',`<div class='card a'><div class='row'><b>Research Paper</b><span class='sp'></span>${bd('a','Needs time')}</div><div class='sub' style='margin-top:6px'>Due Fri</div><div class='pb'><i style='width:50%'></i></div><div class='row sub'><span>2 of 4 tasks done</span><span class='sp'></span><span>2h not assigned</span></div></div>`],
- ['Habits get a daily check-off','Set a task to repeat every day, on weekdays or once a week. Tick it off and Cadence keeps the streak.',`<div class='card' style='--hc:var(--gb)'><b>Revise notes</b><div class='hw' style='margin-top:10px'>${WD.map((d,i)=>`<span class='hwd ${i<4?'on':''}' style='cursor:default'><i></i><span>${d}</span></span>`).join('')}</div></div>`]];
+ ['Habits get a daily check-off','Set a task to repeat every day, on weekdays or once a week. Tick it off and Cadence keeps the streak.',`<div class='card' style='--hc:var(--fb)'><b>Revise notes</b><div class='hw' style='margin-top:10px'>${WD.map((d,i)=>`<span class='hwd ${i<4?'on':''}' style='cursor:default'><i></i><span>${d}</span></span>`).join('')}</div></div>`]];
  el.innerHTML=`<header class='lh'><div class='logo'><i></i>Cadence</div><span style='flex:1'></span>${me?`<span class='sub'>${me}</span><button class='btn o' data-l='logout'>Log out</button>`:`<button class='btn o' data-l='login'>Log in</button>`}</header>`+
 `<section class='lhero'><h1>Fit your deadlines around your classes</h1><p>Enter your timetable once, add your projects, and choose when to work on each task. Cadence shows you what clashes and what still needs time.</p>${me?`<button class='btn' data-l='open'>Open your planner</button>`:`<button class='btn' data-l='signup'>Create an account</button>`}</section>`+
 week+`<div class='sub lcap'>A sample week</div>`+
@@ -378,7 +378,7 @@ cl.forEach(g=>{const top=(g.s-R0)*PX+1,ht=(g.e-g.s)*PX-2,n=g.it.length;
 if(n>1)h+=`<div class='bl r cx' data-a='mv' data-d='${W0+d}' data-s='${g.s}' data-e='${g.e}' title='Click to see all' style='top:${top}px;height:${ht}px'><b>! ${n} events</b>${g.it.slice(0,2).map(o=>o.t).join(' · ')}${n>2?' · +'+(n-2)+' more':''}<div style='text-decoration:underline'>View all</div></div>`;
 else{const o=g.it[0];if(o.ty=='Class')h+=`<div class='bl f' data-a='cls' data-i='${o.i}' title='Class: click to edit' style='top:${top}px;height:${ht}px'><b>${o.t}</b>Class</div>`;else{const cf=conf(S.slots.find(y=>y.id==o.id)).length;h+=`<div class='bl ${o.k} ${cf?'cx':''}' data-a='sd' data-id='${o.id}' style='top:${top}px;height:${ht}px'><b>${cf?'! ':''}${o.t}</b>${tm(o.s)}–${tm(o.e)}</div>`}}});
 h+=`</div>`}
-return hdr('Week of '+dm(W0),`${sv.length} time slot${sv.length==1?'':'s'} assigned · ${sv.filter(x=>conf(x).length).length} colliding · showing ${tm(R0)}–${tm(R1)}`,`<div class='wknav'><button class='btn o' data-a='week' data-n='-1' aria-label='Previous week'>‹</button><button class='btn o' data-a='week' data-n='0' ${WEEK==null||WEEK==monOf(today())?'disabled':''}>This week</button><button class='btn o' data-a='week' data-n='1' aria-label='Next week'>›</button></div><button class='btn' data-a='asl'>+ Assign time</button><button class='btn o' data-a='tt'>Edit timetable</button><button class='btn o' data-a='addc'>+ Class</button>`)+h+`</div></div><div class='sub'>Overlapping events share one red block. Click it to see them all. Other blocks: green is on track, yellow still needs time, red is late or clashing, grey is a class.${hid?` ${hid} event${hid>1?'s':''} outside your working hours ${hid>1?'are':'is'} hidden. Change the hours on the Availability page to see ${hid>1?'them':'it'}.`:''}</div>`+wkSummary(pl)}
+return hdr('Week of '+dm(W0),`${sv.length} time slot${sv.length==1?'':'s'} assigned · ${sv.filter(x=>conf(x).length).length} colliding · showing ${tm(R0)}–${tm(R1)}`,`<div class='wknav'><button class='btn o' data-a='week' data-n='-1' aria-label='Previous week'>‹</button><button class='btn o' data-a='week' data-n='0' ${WEEK==null||WEEK==monOf(today())?'disabled':''}>This week</button><button class='btn o' data-a='week' data-n='1' aria-label='Next week'>›</button></div><button class='btn' data-a='asl'>+ Assign time</button><button class='btn o' data-a='tt'>Edit timetable</button><button class='btn o' data-a='addc'>+ Class</button>`)+h+`</div></div><div class='sub'>Overlapping events share one red block. Click it to see them all. Other blocks: green is on track, orange still needs time, red is late or clashing, blue is a class.${hid?` ${hid} event${hid>1?'s':''} outside your working hours ${hid>1?'are':'is'} hidden. Change the hours on the Availability page to see ${hid>1?'them':'it'}.`:''}</div>`+wkSummary(pl)}
 S.classes=CL.map(c=>c.slice());load();if(S.tt!=='rhinos'){S.classes=CL.map(c=>c.slice());S.tt='rhinos'}
 if(!S.fresh){S.projects=[];S.tasks=[];S.classes=[];S.slots=[];S.dis={};S.fresh=1}if(!S.slots)S.slots=[];
 
