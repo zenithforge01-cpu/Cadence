@@ -63,7 +63,7 @@ main{padding:28px max(20px,calc((100% - 1280px)/2)) 48px;display:flex;flex-direc
 .card,.fc,.md{background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:18px;min-width:0}
 .bd,.tag{display:inline-block;padding:3px 8px;border-radius:4px;background:var(--t);color:var(--i);font-size:12px;font-weight:600;white-space:nowrap}
 .pl{display:inline-block;padding:3px 8px;border-radius:4px;background:var(--pn);color:var(--mute);font-size:12px;margin-right:4px}.pl.k{background:var(--t);color:var(--i)}
-.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px}.grid3>.card{display:flex;flex-direction:column}.grid3 .foot{margin-top:auto;padding-top:12px}
 .pb{height:8px;border-radius:2px;background:var(--pn);overflow:hidden;margin:12px 0 7px}.pb i{display:block;height:100%;background:var(--b)}
 .bar{height:12px;border-radius:2px;background:var(--main)}
 
@@ -80,7 +80,11 @@ main{padding:28px max(20px,calc((100% - 1280px)/2)) 48px;display:flex;flex-direc
 .bl{position:absolute;left:3px;right:3px;border-radius:3px;background:var(--t);color:var(--i);padding:3px 7px;font-size:12px;line-height:1.3;overflow:hidden}
 .bl b{display:block;font-size:13px}.bl.cx{box-shadow:inset 0 0 0 2px var(--rb)}.bl[data-a]{cursor:pointer}
 
-/* Summary: progress rings beside a strip of figures */
+/* One-line summary above the calendar */
+.strip{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px}.strip span{color:var(--mute)}
+.strip .r,.strip .a{background:var(--t);color:var(--i);border-radius:4px;padding:2px 9px;margin:-2px 0}.strip .r span,.strip .a span{color:inherit}
+
+/* Progress rings, and the habit figures beside them */
 .sum{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr);gap:16px;align-items:stretch}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .wt{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:14px 18px;background:var(--surf)}.wt b{font-size:24px;line-height:1.15;overflow-wrap:anywhere}
@@ -92,6 +96,8 @@ main{padding:28px max(20px,calc((100% - 1280px)/2)) 48px;display:flex;flex-direc
 .rgc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}.rgc b{font-size:23px;line-height:1.1}.rgc span{font-size:11px;color:var(--mute)}.rgw.sm .rgc b{font-size:12px}
 .lg{display:flex;flex-direction:column;gap:8px;flex:1;min-width:150px}
 .lgi{display:flex;align-items:center;gap:9px;font-size:13px;min-width:0}.lgi i{width:10px;height:10px;border-radius:2px;flex:none}.lgi span{flex:1;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lgi b{font-variant-numeric:tabular-nums}
+
+.wide .lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px 36px}.wide .lgt{grid-column:1/-1}
 
 /* Tasks */
 .tw{overflow-x:auto}
@@ -107,12 +113,12 @@ td{padding:10px 6px;border-top:1px solid var(--line);font-size:14px}td:last-chil
 .hwd.on i,.hwd.on:hover:not([disabled]) i{background:var(--hc)}.hwd.on i:after{content:'';width:12px;height:6px;border:solid var(--surf);border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
 .hwd[disabled]{cursor:default}.hwd.no i{border:1px dashed var(--line)}.hwd.fu i{border-color:var(--line)}.hwd.td span{color:var(--ink);font-weight:700}
 
-/* Deadline cards */
-.fcg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+/* Deadline list, and the example card on the landing page */
+.dlist{list-style:none;margin:0;padding:0 18px}
+.dlist li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:16px 0}.dlist li+li{border-top:1px solid var(--line)}
+.dlist .tag{justify-self:start}.dlist h3{margin:0;font-size:16px}.dlist p{margin:3px 0 0;color:var(--mute);font-size:14px}
 .fc{display:flex;flex-direction:column;gap:9px}.fc h3{margin:0;font-size:18px}.fc p{margin:0;color:var(--mute)}
 .fc.w{background:var(--t);border-color:var(--t);color:var(--i)}.fc.w p{color:var(--i)}.fc.w .tag{padding-left:0}
-.fc.dg{grid-column:1/-1}
-.tile{flex:1;font-size:13px;color:var(--mute)}.tile b{display:block;font-size:24px;color:var(--ink)}
 
 /* Availability */
 .set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -156,7 +162,7 @@ nav button[data-v]{transition:color .2s,border-color .2s}
 @media(hover:hover){
  .btn:not([disabled]):hover,.x:hover{transform:translateY(-1px);box-shadow:0 4px 10px -4px rgba(60,35,15,.45)}.auth .x:hover{transform:none;box-shadow:none}
  .btn:not([disabled]):hover::before,.x:hover::before{clip-path:circle(150% at var(--x,50%) var(--y,50%))}
- .grid3>.card:hover,.fc:hover{transform:translateY(-3px);box-shadow:0 12px 22px -14px rgba(60,35,15,.6)}
+ .grid3>.card:hover{transform:translateY(-3px);box-shadow:0 12px 22px -14px rgba(60,35,15,.6)}
  .bl[data-a]:hover{transform:scale(1.02);box-shadow:0 5px 12px -5px rgba(60,35,15,.55);z-index:2}.bl.cx[data-a]:hover{box-shadow:inset 0 0 0 2px var(--rb),0 5px 12px -5px rgba(60,35,15,.55)}
  .hwd:hover:not([disabled]) i{transform:scale(1.12)}
  nav button[data-v]:not(.on):hover{border-color:var(--light)}}
@@ -180,7 +186,8 @@ nav button[data-v]{transition:color .2s,border-color .2s}
  main{padding:70px 14px calc(88px + env(safe-area-inset-bottom,0px));gap:14px}
  h1{font-size:24px}.card,.fc{padding:14px}.hd>div:first-child{flex:1 1 100%}.hd>.sp{display:none}.hd .btn{flex:1 1 auto;text-align:center}
  .cal .cg{min-width:700px}table{min-width:680px}
- .fcg,.set{grid-template-columns:minmax(0,1fr)}
+ .set{grid-template-columns:minmax(0,1fr)}
+ .dlist li{grid-template-columns:minmax(0,1fr)}.dlist .row{margin-top:6px}.strip{gap:8px 10px}.strip>div:first-child{flex:1 1 100%}
  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}.ov{justify-content:center}
  input,select{font-size:16px}
  #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));width:max-content;max-width:90vw;text-align:center}
@@ -223,8 +230,9 @@ function avail(pl){
 <label>End<select data-a="end">${[15,16,17,18,19,20].map(h=>`<option value="${h}" ${h==S.end?'selected':''}>${tm(h)}</option>`).join('')}</select></label>
 <label>Include weekends<input type="checkbox" data-a="wk" ${S.weekend?'checked':''}></label></div>
 <div class="card"><b>Free hours per day</b>${pl.cap.map((c,d)=>`<div class="row" style="margin-top:10px"><span style="width:34px">${DAYS[d]}</span><div class="bar" style="width:${Math.round(c/mx*200)+4}px"></div><span class="sub">${fh(c)}</span></div>`).join('')}<div class="sub" style="margin-top:12px">Classes and a 1–2 PM lunch break are removed automatically.</div></div></div>`}
-function wkSummary(pl){const st=stats(),open=S.tasks.filter(t=>!t.done),sl=S.slots.filter(inView),cl=sl.filter(x=>conf(x).length).length,as=sum(sl.map(x=>x.e-x.s)),un=sum(st.map(s=>s.un)),nx=st.filter(s=>s.open.length&&s.p.due<NODUE).sort((a,b)=>a.p.due-b.p.due)[0];
- return `<div class='sum'><div class='card'>${ovRings()}</div><div class='figs'><div class='wt w1'><span class='sub'>Next deadline</span><b>${nx?nx.p.name:'Nothing due'}</b><span class='sub'>${nx?dl(nx.p.due)+(nx.p.due<today()?' · overdue':'')+' · '+fh(nx.need)+' left':'Add a project to get started'}</span></div><div class='wt'><span class='sub'>Open tasks</span><b>${open.length}</b></div><div class='wt'><span class='sub'>Time assigned</span><b>${fh(as)}</b></div><div class='wt ${cl?'r':''}'><span class='sub'>Clashes</span><b>${cl}</b></div><div class='wt ${un>.01?'a':''}'><span class='sub'>Not assigned</span><b>${fh(un)}</b></div><div class='wt'><span class='sub'>Free hours</span><b>${fh(sum(pl.cap))}</b></div></div></div>`}
+function wkSummary(){const st=stats(),cl=S.slots.filter(inView).filter(x=>conf(x).length).length,un=sum(st.map(s=>s.un)),nx=st.filter(s=>s.open.length&&s.p.due<NODUE).sort((a,b)=>a.p.due-b.p.due)[0];
+ const fig=(l,v,k)=>`<div class='${k}'><span>${l}</span> <b>${v}</b></div>`;
+ return `<div class='strip'>${fig('Next deadline',nx?`${nx.p.name}, ${dl(nx.p.due)}${nx.p.due<today()?' (overdue)':''}`:'None',nx&&nx.p.due<today()?'r':'')}${fig('Clashes',cl,cl?'r':'')}${fig('Not assigned',fh(un),un>.01?'a':'')}</div>`}
 const PC=['#2F7DA3','#D9700F','#2E8B4F','#C4486B','#7A8B94','#8A6A3A'];
 const REPS=[['daily','Every day'],['wkdays','Every weekday (Mon–Fri)'],['weekly','Once a week (on the day below)']],REPS_T=[['','Does not repeat'],...REPS];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),dow=d=>(d.getDay()+6)%7,WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -316,8 +324,8 @@ modal(id?'Edit task':'Add task',[{n:'t',l:'Title',v:t.t},{n:'p',l:'Project',o:S.
  if(v.rep){S.habits.push({id:++S.uid,t:n,p:+v.p,rep:v.rep,day:v.d===''?dow(new Date()):wd(fromInput(v.d)),log:{}});if(id){S.tasks=S.tasks.filter(x=>x.id!=id);S.slots=S.slots.filter(x=>x.tid!=id)}setTimeout(()=>toast('Repeating task added to Habits'),0);return}const o={p:+v.p,t:n,h,due:v.d===''?null:fromInput(v.d),done:v.done};if(id)Object.assign(t,o);else S.tasks.push({id:++S.uid,...o})},id?()=>{S.tasks=S.tasks.filter(x=>x.id!=id)}:null)}
 function projForm(id){const p=S.projects.find(x=>x.id==id)||{name:'',due:NODUE,auto:true};modal(id?'Edit project':'New project',[{n:'n',l:'Name',v:p.name},{n:'d',l:'Deadline (blank: follows the latest task)',t:'date',v:p.auto?'':toInput(p.due)}],v=>{const n=clean(v.n);if(!n){toast('Enter a name');return false}const au=v.d==='';if(id){p.name=n;p.auto=au;p.due=au?NODUE:fromInput(v.d)}else S.projects.push({id:++S.uid,name:n,auto:au,due:au?NODUE:fromInput(v.d)})},id?()=>delProject(id):null)}
 function clsForm(i,pre){const c=i>=0?S.classes[i]:pre?[pre[0],pre[1],pre[1]+1,'']:[0,10,11,''];modal(i>=0?'Edit class':'Add class',[{n:'t',l:'Name',v:c[3]},{n:'d',l:'Day',o:DAYS.slice(0,7).map((x,k)=>[k,x]),v:c[0]},{n:'s',l:'Start (24h, e.g. 14.5)',t:'number',s:'0.5',v:c[1]},{n:'e',l:'End (24h)',t:'number',s:'0.5',v:c[2]}],v=>{const s=parseFloat(v.s),e=parseFloat(v.e),n=clean(v.t);if(!n||!(e>s)||s<7||e>20){toast('Use a name and times between 7 and 20');return false}const r=[+v.d,s,e,n];if(i>=0){r[4]=S.classes[i][4];S.classes[i]=r}else S.classes.push(r)},i>=0?()=>{S.classes.splice(i,1)}:null)}
-function projects2(st){const T=sum(st.map(s=>s.ts.length)),D=sum(st.map(s=>s.done)),o=T?Math.round(100*D/T):0;
-return hdr('Projects',`${st.length} project${st.length==1?'':'s'} · ${D} of ${T} tasks done`,`<button class='btn' data-a='addp'>+ New project</button>`)+`<div class='pb' style='margin:0'><i style='width:${o}%;background:var(--ink)'></i></div><div class='grid3'><div class='card'>${ovRings()}</div>`+st.map(s=>{const pc=s.ts.length?Math.round(100*s.done/s.ts.length):0;return `<div class='card ${s.k}'><div class='row'><b style='font-size:16px'>${s.p.name}</b><span class='sp'></span>${bd(s.k,s.l)}</div><div class='sub' style='margin-top:6px'>Due ${dl(s.p.due)}</div><div class='pb'><i style='width:${pc}%'></i></div><div class='row sub'><span>${s.done} of ${s.ts.length} tasks done</span><span class='sp'></span><b>${pc}%</b></div><div style='margin:10px 0'><span class='pl'>Needs ${fh(s.need)}</span><span class='pl k'>${fh(s.as)} assigned</span>${s.un>.01?`<span class='pl k'>${fh(s.un)} not assigned</span>`:''}</div>${s.ts.map(t=>`<div class='row' style='padding:3px 0'><input type='checkbox' data-a='done' data-id='${t.id}' ${t.done?'checked':''}><span style='flex:1;${t.done?'text-decoration:line-through;color:var(--mute)':''}'>${t.t} <span class='sub'>${fh(t.h)}</span></span><button class='x' data-a='as' data-id='${t.id}'>Assign time</button><button class='x' data-a='edt' data-id='${t.id}'>Edit</button></div>`).join('')}<div class='row' style='margin-top:10px'><button class='btn o' data-a='addt' data-id='${s.p.id}'>+ Task</button><button class='btn o' data-a='edp' data-id='${s.p.id}'>Edit project</button><span class='sp'></span><button class='btn o' data-a='delp' data-id='${s.p.id}' style='color:var(--ri);border-color:var(--rb)'>Delete</button></div></div>`}).join('')+`</div>`}
+function projects2(st){const T=sum(st.map(s=>s.ts.length)),D=sum(st.map(s=>s.done));
+return hdr('Projects',`${st.length} project${st.length==1?'':'s'} · ${D} of ${T} tasks done`,`<button class='btn' data-a='addp'>+ New project</button>`)+`<div class='card wide'>${ovRings()}</div><div class='grid3'>`+st.map(s=>{const pc=s.ts.length?Math.round(100*s.done/s.ts.length):0;return `<div class='card ${s.k}'><div class='row'><b style='font-size:16px'>${s.p.name}</b><span class='sp'></span>${bd(s.k,s.l)}</div><div class='sub' style='margin-top:6px'>Due ${dl(s.p.due)}</div><div class='pb'><i style='width:${pc}%'></i></div><div class='row sub'><span>${s.done} of ${s.ts.length} tasks done</span><span class='sp'></span><b>${pc}%</b></div><div style='margin:10px 0'><span class='pl'>Needs ${fh(s.need)}</span><span class='pl k'>${fh(s.as)} assigned</span>${s.un>.01?`<span class='pl k'>${fh(s.un)} not assigned</span>`:''}</div>${s.ts.map(t=>`<div class='row' style='padding:3px 0'><input type='checkbox' data-a='done' data-id='${t.id}' ${t.done?'checked':''}><span style='flex:1;${t.done?'text-decoration:line-through;color:var(--mute)':''}'>${t.t} <span class='sub'>${fh(t.h)}</span></span><button class='x' data-a='as' data-id='${t.id}'>Assign time</button><button class='x' data-a='edt' data-id='${t.id}'>Edit</button></div>`).join('')}<div class='row foot'><button class='btn o' data-a='addt' data-id='${s.p.id}'>+ Task</button><button class='btn o' data-a='edp' data-id='${s.p.id}'>Edit project</button><span class='sp'></span><button class='btn o' data-a='delp' data-id='${s.p.id}' style='color:var(--ri);border-color:var(--rb)'>Delete</button></div></div>`}).join('')+`</div>`}
 function ttEditor(){document.querySelectorAll('.mo.tt').forEach(x=>x.remove());
 const hrs=[9,10,11,12,13,14,15,16,17],m=document.createElement('div');m.className='mo tt';
 let g=`<div style='display:grid;grid-template-columns:64px repeat(9,minmax(76px,1fr));gap:4px;min-width:760px'><div></div>${hrs.map(h=>`<div class='sub' style='text-align:center;font-size:11px'>${tm(h)}</div>`).join('')}`;
@@ -363,15 +371,16 @@ function tasks(pl){return hdr('Tasks',S.tasks.filter(t=>!t.done).length+' open',
 `<div class='card row'><input id='q' style='flex:1;min-width:220px' placeholder='Quick add: Write intro, 2h, due Fri, Research'><button class='btn' data-a='addq'>Add</button></div><div class='card tw'><table><tr><th></th><th>Task</th><th>Project</th><th>Estimate</th><th>Due</th><th>Assigned time</th><th></th></tr>`+
 S.tasks.slice().sort((a,b)=>a.done-b.done||dueOf(a)-dueOf(b)).map(t=>{const sl=slotsOf(t.id),pr=proj(t.p);return `<tr class='${t.done?'done':''}'><td><input type='checkbox' data-a='done' data-id='${t.id}' ${t.done?'checked':''}></td><td><b>${t.t}</b></td><td><span class='pl'>${pr?pr.name:''}</span></td><td>${fh(t.h)}</td><td>${dl(dueOf(t))}</td><td>${sl.length?sl.map(x=>`${rng(x)}${conf(x).length?' <b style="color:var(--ri)">(clash)</b>':''}`).join('<br>'):`<span class='sub'>${t.done?'Done':'Not assigned'}</span>`}</td><td><button class='btn o' data-a='as' data-id='${t.id}'>Assign time</button><button class='btn o' data-a='edt' data-id='${t.id}'>Edit</button><button class='x' data-a='del' data-id='${t.id}' aria-label='Delete task'>×</button></td></tr>`}).join('')+`</table></div>`}
 function cards(pl){const st=stats();let c=[];
-S.slots.filter(x=>x.d>=today()).forEach(x=>{const cf=conf(x);if(cf.length)c.push({key:'c'+x.id+'_'+cf.length,k:'r',w:1,tag:'Clash',t:`${lab(x)} collides with ${cf.length} other ${cf.length>1?'items':'item'}`,b:`${rng(x)} overlaps ${cf.map(o=>`${o.t} (${tm(Math.max(o.s,x.s))}–${tm(Math.min(o.e,x.e))})`).join(', ')}.`,a:[['See details','sd',x.id],['Reschedule','se',x.id]]})});
-st.forEach(s=>{if(s.open.length&&s.over){const o=s.open.filter(t=>dueOf(t)<today()).length;c.push({key:'o'+s.p.id+'_'+s.p.due,k:'r',w:1,tag:'Overdue',t:`${s.p.name} is overdue`,b:o?`${o} open task${o==1?' is':'s are'} past the due date. Finish ${o==1?'it':'them'} or change the date.`:`The deadline was ${dl(s.p.due)}.`,a:[['Edit project','edp',s.p.id],...(o?[['Edit task','edt',s.open.find(t=>dueOf(t)<today()).id]]:[])]})}
-else if(s.late)c.push({key:'l'+s.p.id,k:'r',w:1,tag:'Late',t:`${s.p.name} has time assigned after its deadline`,b:`Deadline is ${dl(s.p.due)}. Move the slot earlier or push the deadline.`,a:[['Push deadline 1 day','push',s.p.id]]});
-else if(s.open.length&&s.un>.01){const t=s.open.find(t=>asg(t)<t.h);c.push({key:'n'+s.p.id+'_'+s.un,k:'a',tag:'Needs time',t:`${s.p.name}: ${fh(s.un)} not assigned yet`,b:`Due ${dl(s.p.due)}. Assign time slots so it fits before the deadline.`,a:t?[['Assign time','as',t.id]]:[]})}
-if(s.k=='g'&&s.done&&s.open.length&&s.done/s.ts.length>=.25)c.push({key:'m'+s.p.id,k:'g',tag:'Milestone',t:`${s.p.name}: ${s.done} of ${s.ts.length} tasks done`,b:`${fh(s.need)} left and all of it has time assigned.`,a:[]})});
-const wk=S.slots.filter(inNow);c.push({key:'dg'+monOf(today()),k:'f',tag:'This week',t:'Your week so far',b:'',dg:1,a:[]});
-const vis=c.filter(x=>!S.dis[x.key]),cl=wk.filter(x=>conf(x).length).length,un=sum(st.map(s=>s.un));
-return hdr('Deadline cards','What needs attention, based on the time you assigned',`<button class='btn o' data-a='rst'>Show dismissed</button>`)+
-`<div class='fcg'>`+vis.map(x=>`<div class='fc ${x.k} ${x.w?'w':''} ${x.dg?'dg':''}'><div class='row'><span class='tag'>${x.tag}</span><span class='sp'></span><button class='x' data-a='dis' data-key='${x.key}'>Dismiss</button></div><h3>${x.t}</h3>${x.dg?`<div class='row'><div class='tile'><b>${wk.length}</b>slots</div><div class='tile'><b>${cl}</b>clashing</div><div class='tile'><b>${fh(un)}</b>not assigned</div></div>`:`<p>${x.b}</p>`}${x.a.length?`<div class='row'>${x.a.map(([l,a,id])=>`<button class='btn o' data-a='${a}' data-id='${id}'>${l}</button>`).join('')}</div>`:''}</div>`).join('')+`</div>`+(vis.length?'':`<div class='sub'>All cards dismissed.</div>`)}
+S.slots.filter(x=>x.d>=today()).forEach(x=>{const cf=conf(x);if(cf.length)c.push({u:1,on:x.d+x.s/24,key:'c'+x.id+'_'+cf.length,k:'r',w:1,tag:'Clash',t:`${lab(x)} collides with ${cf.length} other ${cf.length>1?'items':'item'}`,b:`${rng(x)} overlaps ${cf.map(o=>`${o.t} (${tm(Math.max(o.s,x.s))}–${tm(Math.min(o.e,x.e))})`).join(', ')}.`,a:[['See details','sd',x.id],['Reschedule','se',x.id]]})});
+st.forEach(s=>{if(s.open.length&&s.over){const o=s.open.filter(t=>dueOf(t)<today()).length;c.push({u:0,on:s.p.due,key:'o'+s.p.id+'_'+s.p.due,k:'r',w:1,tag:'Overdue',t:`${s.p.name} is overdue`,b:o?`${o} open task${o==1?' is':'s are'} past the due date. Finish ${o==1?'it':'them'} or change the date.`:`The deadline was ${dl(s.p.due)}.`,a:[['Edit project','edp',s.p.id],...(o?[['Edit task','edt',s.open.find(t=>dueOf(t)<today()).id]]:[])]})}
+else if(s.late)c.push({u:2,on:s.p.due,key:'l'+s.p.id,k:'r',w:1,tag:'Late',t:`${s.p.name} has time assigned after its deadline`,b:`Deadline is ${dl(s.p.due)}. Move the slot earlier or push the deadline.`,a:[['Push deadline 1 day','push',s.p.id]]});
+else if(s.open.length&&s.un>.01){const t=s.open.find(t=>asg(t)<t.h);c.push({u:3,on:s.p.due,key:'n'+s.p.id+'_'+s.un,k:'a',tag:'Needs time',t:`${s.p.name}: ${fh(s.un)} not assigned yet`,b:`Due ${dl(s.p.due)}. Assign time slots so it fits before the deadline.`,a:t?[['Assign time','as',t.id]]:[]})}
+if(s.k=='g'&&s.done&&s.open.length&&s.done/s.ts.length>=.25)c.push({u:4,on:s.p.due,key:'m'+s.p.id,k:'g',tag:'Milestone',t:`${s.p.name}: ${s.done} of ${s.ts.length} tasks done`,b:`${fh(s.need)} left and all of it has time assigned.`,a:[]})});
+const wk=S.slots.filter(inNow),cl=wk.filter(x=>conf(x).length).length,un=sum(st.map(s=>s.un));
+c.push({u:5,on:0,key:'dg'+monOf(today()),k:'f',tag:'This week',t:`${wk.length} time slot${wk.length==1?'':'s'} assigned`,b:`${cl} clashing, ${fh(un)} not assigned.`,a:[]});
+const vis=c.filter(x=>!S.dis[x.key]).sort((a,b)=>a.u-b.u||a.on-b.on);
+return hdr('Deadline cards','Most urgent first',`<button class='btn o' data-a='rst'>Show dismissed</button>`)+
+(vis.length?`<ul class='card dlist'>`+vis.map(x=>`<li><span class='tag ${x.k}'>${x.tag}</span><div><h3>${x.t}</h3><p>${x.b}</p></div><div class='row'>${x.a.map(([l,a,id])=>`<button class='btn o' data-a='${a}' data-id='${id}'>${l}</button>`).join('')}<button class='x' data-a='dis' data-key='${x.key}'>Dismiss</button></div></li>`).join('')+`</ul>`:`<div class='sub'>Nothing to show. You dismissed everything.</div>`)}
 function multi(d,s,e){const its=[...S.classes.map((c,i)=>({ty:'Class',t:c[3],d:c[0],s:c[1],e:c[2],i})),...S.slots.map(x=>({ty:'Task',t:lab(x),d:x.d,s:x.s,e:x.e,id:x.id,p:pOf(x)}))].filter(o=>(o.ty=='Class'?o.d==wd(d):o.d==d)&&o.s<e&&s<o.e).sort((a,b)=>a.s-b.s);
 const m=document.createElement('div');m.className='mo';
 m.innerHTML=`<div class='md' style='width:min(520px,100%)'><div class='row'><span class='bd r'>${its.length} events overlap</span><span class='sp'></span><button class='x' data-m='x'>Close</button></div><b style='font-size:18px'>${dl(d)} · ${tm(s)}–${tm(e)}</b><div class='sub'>Click an event to see its details or edit it.</div>${its.map((o,j)=>`<div class='row' data-j='${j}' style='cursor:pointer;padding:8px 0;border-top:1px solid var(--line)'><span class='pl'>${o.ty}</span><span style='flex:1'><b>${o.t}</b><div class='sub'>${tm(o.s)}–${tm(o.e)}${o.p&&proj(o.p)?' · '+proj(o.p).name:''}</div></span><span class='sub'>View</span></div>`).join('')}<div class='row' style='margin-top:8px'><button class='btn' data-m='a'>+ Assign time</button></div></div>`;
@@ -419,7 +428,7 @@ cl.forEach(g=>{const top=(g.s-R0)*PX+1,ht=(g.e-g.s)*PX-2,n=g.it.length;
 if(n>1)h+=`<div class='bl r cx' data-a='mv' data-d='${W0+d}' data-s='${g.s}' data-e='${g.e}' title='Click to see all' style='top:${top}px;height:${ht}px'><b>! ${n} events</b>${g.it.slice(0,2).map(o=>o.t).join(' · ')}${n>2?' · +'+(n-2)+' more':''}<div style='text-decoration:underline'>View all</div></div>`;
 else{const o=g.it[0];if(o.ty=='Class')h+=`<div class='bl f' data-a='cls' data-i='${o.i}' title='Class: click to edit' style='top:${top}px;height:${ht}px'><b>${o.t}</b>Class</div>`;else{const cf=conf(S.slots.find(y=>y.id==o.id)).length;h+=`<div class='bl ${o.k} ${cf?'cx':''}' data-a='sd' data-id='${o.id}' style='top:${top}px;height:${ht}px'><b>${cf?'! ':''}${o.t}</b>${tm(o.s)}–${tm(o.e)}</div>`}}});
 h+=`</div>`}
-return hdr('Week of '+dm(W0),`${sv.length} time slot${sv.length==1?'':'s'} assigned · ${sv.filter(x=>conf(x).length).length} colliding · showing ${tm(R0)}–${tm(R1)}`,`<div class='wknav'><button class='btn o' data-a='week' data-n='-1' aria-label='Previous week'>‹</button><button class='btn o' data-a='week' data-n='0' ${WEEK==null||WEEK==monOf(today())?'disabled':''}>This week</button><button class='btn o' data-a='week' data-n='1' aria-label='Next week'>›</button></div><button class='btn' data-a='asl'>+ Assign time</button><button class='btn o' data-a='tt'>Edit timetable</button><button class='btn o' data-a='addc'>+ Class</button>`)+h+`</div></div><div class='sub'>Overlapping events share one red block. Click it to see them all. Other blocks: green is on track, orange still needs time, red is late or clashing, blue is a class.${hid?` ${hid} event${hid>1?'s':''} outside your working hours ${hid>1?'are':'is'} hidden. Change the hours on the Availability page to see ${hid>1?'them':'it'}.`:''}</div>`+wkSummary(pl)}
+return hdr('Week of '+dm(W0),`${sv.length} time slot${sv.length==1?'':'s'} assigned · showing ${tm(R0)}–${tm(R1)}`,`<div class='wknav'><button class='btn o' data-a='week' data-n='-1' aria-label='Previous week'>‹</button><button class='btn o' data-a='week' data-n='0' ${WEEK==null||WEEK==monOf(today())?'disabled':''}>This week</button><button class='btn o' data-a='week' data-n='1' aria-label='Next week'>›</button></div><button class='btn' data-a='asl'>+ Assign time</button><button class='btn o' data-a='tt'>Edit timetable</button><button class='btn o' data-a='addc'>+ Class</button>`)+wkSummary()+h+`</div></div><div class='sub'>Overlapping events share one red block. Click it to see them all. Other blocks: green is on track, orange still needs time, red is late or clashing, blue is a class.${hid?` ${hid} event${hid>1?'s':''} outside your working hours ${hid>1?'are':'is'} hidden. Change the hours on the Availability page to see ${hid>1?'them':'it'}.`:''}</div>`}
 S.classes=CL.map(c=>c.slice());load();if(S.tt!=='rhinos'){S.classes=CL.map(c=>c.slice());S.tt='rhinos'}
 if(!S.fresh){S.projects=[];S.tasks=[];S.classes=[];S.slots=[];S.dis={};S.fresh=1}if(!S.slots)S.slots=[];
 
