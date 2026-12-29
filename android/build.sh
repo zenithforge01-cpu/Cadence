@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 : "${KEYSTORE:?Set KEYSTORE to your signing key file}" "${KEYSTORE_PASS:?Set KEYSTORE_PASS to its password}"
 export KEYSTORE_PASS
-VERSION_CODE=3 VERSION_NAME=1.2
+VERSION_CODE=5 VERSION_NAME=1.4
 B=build; C=.cache; rm -rf $B; mkdir -p $B/{classes,gen,assets,res/values} $C
 get(){ # file, address, sha256: download once and refuse anything unexpected
   [ -f "$C/$1" ] || curl -fsSL -o "$C/$1" "$2"
@@ -17,7 +17,7 @@ python3 build-web.py .. $B/assets/web $B/res/values $B/package/dist/umd/supabase
 aapt2 compile --dir res -o $B/res.zip; aapt2 compile --dir $B/res -o $B/gen.zip
 aapt2 link -o $B/base.apk -I $C/platform.jar --manifest AndroidManifest.xml -A $B/assets --java $B/gen \
   --min-sdk-version 27 --target-sdk-version 34 --version-code $VERSION_CODE --version-name $VERSION_NAME $B/res.zip $B/gen.zip
-javac -nowarn -Xlint:-options --release 8 -cp $C/platform.jar -d $B/classes $(find java $B/gen -name '*.java')
+javac -nowarn -Xlint:-options -encoding UTF-8 --release 8 -cp $C/platform.jar -d $B/classes $(find java $B/gen -name '*.java')
 dalvik-exchange --dex --min-sdk-version=27 --output=$B/classes.dex $B/classes
 (cd $B && zip -q -X base.apk classes.dex)
 zipalign -f -p 4 $B/base.apk $B/aligned.apk
