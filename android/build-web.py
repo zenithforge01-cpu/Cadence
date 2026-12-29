@@ -24,8 +24,8 @@ js = swap(re.escape('if(AUTH.id&&fromLink)return startApp()'), 'if(AUTH.id)retur
 js += '''
 // Android back button: true when the page handled it
 window.cadenceBack=()=>{const m=[...document.querySelectorAll('.mo')].pop();if(m){m.remove();if(USER)render();return true}
- const h=document.querySelector('.auth [data-au=home]');if(h){h.click();return true}
- if(USER&&S.view!='cal'){S.view='cal';render();scrollTo(0,0);return true}return false};
+ const h=document.querySelector('body>.auth [data-au=home]');if(h){h.click();return true}
+ if(USER&&S.view!='cal'){S.view='cal';drop(()=>{render();scrollTo(0,0)},document.querySelector('nav [data-v=cal]'));return true}return false};
 '''
 left = re.findall(r'https?://(?!www\.w3\.org)[^\s"\'`)]+', html)
 if left: sys.exit(f'build-web: remote addresses left in the page: {left}')
