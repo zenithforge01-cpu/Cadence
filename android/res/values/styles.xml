@@ -3,6 +3,7 @@
     <color name="foam">#FCF8F3</color>
     <color name="latte">#D9C2A9</color>
     <color name="ink">#0E2531</color>
+    <color name="accent">#EBF244</color>
     <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/latte</item>
         <item name="android:statusBarColor">@color/foam</item>

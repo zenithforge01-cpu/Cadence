@@ -10,6 +10,14 @@ A small app that shows the Cadence planner from files packed inside it. It runs 
 - No link between the page and Android features, no file access, no cookies, no debugging.
 - The saved login stays in the app's private storage and is left out of backups.
 
+## Saving files to a course folder
+
+Share a PDF or Word file from any app and choose Cadence. The first time, pick your semester folder. After that, tap a course and the file is copied into that subfolder.
+
+- Android's folder picker gives access to that one folder only, so there is no storage permission.
+- The file's contents are checked, so something that only calls itself a PDF is refused. Names are cleaned.
+- Nothing is uploaded or overwritten, and a file that is already there is skipped.
+
 ## Build
 
 Needs Java 17 or later, Python 3, curl, zip, and on Ubuntu: `sudo apt-get install aapt apksigner zipalign dalvik-exchange`.
