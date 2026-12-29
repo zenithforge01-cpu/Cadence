@@ -34,7 +34,7 @@ button{font:inherit}
 .auth .x{border:0;background:none;padding:0}
 input,select{font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--fb);border-radius:5px;padding:8px 10px;max-width:100%}
 input::placeholder{color:var(--mute)}
-input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--btn)}input[type=range]{padding:0;accent-color:var(--btn)}
+input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--btn)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* App shell */
@@ -175,7 +175,7 @@ let WEEK=null;const viewMon=()=>WEEK==null?monOf(today()):WEEK,inNow=x=>monOf(x.
 const tm=x=>{const H=Math.floor(x),m=Math.round((x-H)*60);return(H%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(H>=12?' PM':' AM')};
 const fh=n=>(Number.isInteger(n)?n:n.toFixed(1))+'h';
 const CL=[];
-const S={view:'cal',start:9,end:18,focus:6,weekend:false,buffer:false,dis:{},uid:100,
+const S={view:'cal',start:9,end:18,weekend:false,dis:{},uid:100,
 projects:[],tasks:[]};
 const proj=id=>S.projects.find(p=>p.id==id),dueOf=t=>{if(t.due!=null)return t.due;const p=proj(t.p);return p?p.due:NODUE};
 const cut=(segs,a,b)=>segs.flatMap(([s,e])=>(b<=s||a>=e)?[[s,e]]:[...(a>s?[[s,a]]:[]),...(b<e?[[b,e]]:[])]);
@@ -190,9 +190,7 @@ function avail(pl){
  return hdr('Availability',fh(sum(pl.cap))+' free in a normal week')+`<div class="set"><div class="card"><b>Working hours</b>
 <label>Start<select data-a="start">${[7,8,9,10,11].map(h=>`<option value="${h}" ${h==S.start?'selected':''}>${tm(h)}</option>`).join('')}</select></label>
 <label>End<select data-a="end">${[15,16,17,18,19,20].map(h=>`<option value="${h}" ${h==S.end?'selected':''}>${tm(h)}</option>`).join('')}</select></label>
-<label>Max focus per day: ${S.focus}h<input type="range" min="2" max="8" value="${S.focus}" data-a="focus"></label>
-<label>Schedule on weekends<input type="checkbox" data-a="wk" ${S.weekend?'checked':''}></label>
-<label>1 day buffer before deadlines<input type="checkbox" data-a="buf" ${S.buffer?'checked':''}></label></div>
+<label>Include weekends<input type="checkbox" data-a="wk" ${S.weekend?'checked':''}></label></div>
 <div class="card"><b>Free hours per day</b>${pl.cap.map((c,d)=>`<div class="row" style="margin-top:10px"><span style="width:34px">${DAYS[d]}</span><div class="bar" style="width:${Math.round(c/mx*200)+4}px"></div><span class="sub">${fh(c)}</span></div>`).join('')}<div class="sub" style="margin-top:12px">Classes and a 1–2 PM lunch break are removed automatically.</div></div><div class='card'><div class='row'><b>Classes (timetable)</b><span class='sp'></span><button class='btn o' data-a='tt'>Edit timetable</button><button class='btn o' data-a='addc'>+ Add class</button></div>${S.classes.map((c,i)=>`<div class='row' style='padding:6px 0'><span style='width:34px'>${DAYS[c[0]]}</span><span style='flex:1'>${c[3]} <span class='sub'>${tm(c[1])}–${tm(c[2])}</span></span><button class='x' data-a='cls' data-i='${i}'>Edit</button></div>`).join('')||`<div class='sub'>No classes.</div>`}<div class='row' style='margin-top:12px'><button class='btn o' data-a='reset'>Reset projects and tasks on this device</button></div></div></div>`}
 function wkSummary(pl){const st=stats(),open=S.tasks.filter(t=>!t.done),sl=S.slots.filter(inView),cl=sl.filter(x=>conf(x).length).length,as=sum(sl.map(x=>x.e-x.s)),un=sum(st.map(s=>s.un)),nx=st.filter(s=>s.open.length&&s.p.due<NODUE).sort((a,b)=>a.p.due-b.p.due)[0];
  return `<div class='sum'><div class='card'>${ovRings()}</div><div class='figs'><div class='wt w1'><span class='sub'>Next deadline</span><b>${nx?nx.p.name:'Nothing due'}</b><span class='sub'>${nx?dl(nx.p.due)+(nx.p.due<today()?' · overdue':'')+' · '+fh(nx.need)+' left':'Add a project to get started'}</span></div><div class='wt'><span class='sub'>Open tasks</span><b>${open.length}</b></div><div class='wt'><span class='sub'>Time assigned</span><b>${fh(as)}</b></div><div class='wt ${cl?'r':''}'><span class='sub'>Clashes</span><b>${cl}</b></div><div class='wt ${un>.01?'a':''}'><span class='sub'>Not assigned</span><b>${fh(un)}</b></div><div class='wt'><span class='sub'>Free hours</span><b>${fh(sum(pl.cap))}</b></div></div></div>`}
@@ -237,13 +235,11 @@ function render(){
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('s');setTimeout(()=>t.classList.remove('s'),1400)}
 function addTask(txt){txt=txt.trim().replace(/[<>]/g,'');if(!txt)return;if(!S.projects.length){toast('Add a project first');return}const hm=txt.match(/(\d+(?:\.\d+)?)\s*h/i),dy=txt.match(/due\s+(mon|tue|wed|thu|fri|sat|sun)/i),low=txt.toLowerCase();
  const p=S.projects.find(p=>low.includes(p.name.toLowerCase().split(' ')[0]))||S.projects[0];
- const t={id:++S.uid,p:p.id,t:txt.split(',')[0].trim(),h:hm?parseFloat(hm[1]):1,done:false,pin:false};
+ const t={id:++S.uid,p:p.id,t:txt.split(',')[0].trim(),h:hm?parseFloat(hm[1]):1,done:false};
  if(dy)t.due=today()+wd(['mon','tue','wed','thu','fri','sat','sun'].indexOf(dy[1].toLowerCase())-today());S.tasks.push(t);render();toast('Added to '+p.name+(dy?', due '+dl(t.due):''))}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=+el.dataset.id,t=S.tasks.find(x=>x.id==id);
  if(a=='week'){const n=+el.dataset.n;WEEK=n?viewMon()+7*n:null;render()}
  else if(a=='nav'){S.view=el.dataset.v;render()}
- else if(a=='replan'){render();toast('Week re-planned')}
- else if(a=='pin'){t.pin=!t.pin;render();toast(t.pin?'Pinned: scheduled first':'Unpinned')}
  else if(a=='del'){S.tasks=S.tasks.filter(x=>x.id!=id);render()}
  else if(a=='addq')addTask(document.getElementById('q').value)
  else if(a=='addp')projForm(null);
@@ -253,8 +249,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a=='cut'){const o=S.tasks.filter(x=>x.p==id&&!x.done).sort((x,y)=>y.h-x.h)[0];if(o){S.tasks=S.tasks.filter(x=>x.id!=o.id);render();toast('Removed “'+o.t+'” from scope')}}});
 document.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;
  if(a=='done'){S.tasks.find(x=>x.id==+el.dataset.id).done=el.checked}
- else if(a=='start')S.start=+el.value;else if(a=='end')S.end=+el.value;else if(a=='focus')S.focus=+el.value;else if(a=='wk')S.weekend=el.checked;else if(a=='buf')S.buffer=el.checked;else return;render()});
-document.addEventListener('input',e=>{if(e.target.dataset.a=='focus'){S.focus=+e.target.value;e.target.parentElement.firstChild.textContent='Max focus per day: '+S.focus+'h'}});
+ else if(a=='start')S.start=+el.value;else if(a=='end')S.end=+el.value;else if(a=='wk')S.weekend=el.checked;else return;render()});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='q')addTask(e.target.value)});
 let KEY='cadence-v3',USER=null;
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)Object.assign(S,d)}catch(e){}}
@@ -264,8 +259,8 @@ m.innerHTML=`<div class='md'><b style='font-size:16px'>${title}</b>${fields.map(
 m.onclick=e=>{const b=e.target.dataset.m;if(e.target===m||b=='x')m.remove();else if(b=='s'){const v={};m.querySelectorAll('[name]').forEach(i=>v[i.name]=i.type=='checkbox'?i.checked:i.value);if(onSave(v)!==false){m.remove();render();if(typeof m.then_=='function')setTimeout(m.then_,0)}}else if(b=='d'){onDel();m.remove();render();if(typeof m.then_=='function')setTimeout(m.then_,0)}};
 document.body.appendChild(m);const f=m.querySelector('input,select');if(f)f.focus()}
 function taskForm(id,pid){if(!S.projects.length){toast('Add a project first');return}const t=S.tasks.find(x=>x.id==id)||{p:pid||S.projects[0].id,h:1,t:'',due:null};
-modal(id?'Edit task':'Add task',[{n:'t',l:'Title',v:t.t},{n:'p',l:'Project',o:S.projects.map(p=>[p.id,p.name]),v:t.p},{n:'h',l:'Estimate (hours)',t:'number',s:'0.5',v:t.h},{n:'d',l:'Due (blank: same as the project)',t:'date',v:toInput(t.due)},{n:'rep',l:'Repeats',o:REPS_T,v:''},{n:'done',l:'Done',c:1,v:t.done},{n:'pin',l:'Pin (schedule first)',c:1,v:t.pin}],v=>{const h=parseFloat(v.h),n=clean(v.t);if(!n||!(h>0)){toast('Enter a title and hours above 0');return false}
- if(v.rep){S.habits.push({id:++S.uid,t:n,p:+v.p,rep:v.rep,day:v.d===''?dow(new Date()):wd(fromInput(v.d)),log:{}});if(id){S.tasks=S.tasks.filter(x=>x.id!=id);S.slots=S.slots.filter(x=>x.tid!=id)}setTimeout(()=>toast('Repeating task added to Habits'),0);return}const o={p:+v.p,t:n,h,due:v.d===''?null:fromInput(v.d),done:v.done,pin:v.pin};if(id)Object.assign(t,o);else S.tasks.push({id:++S.uid,...o})},id?()=>{S.tasks=S.tasks.filter(x=>x.id!=id)}:null)}
+modal(id?'Edit task':'Add task',[{n:'t',l:'Title',v:t.t},{n:'p',l:'Project',o:S.projects.map(p=>[p.id,p.name]),v:t.p},{n:'h',l:'Estimate (hours)',t:'number',s:'0.5',v:t.h},{n:'d',l:'Due (blank: same as the project)',t:'date',v:toInput(t.due)},{n:'rep',l:'Repeats',o:REPS_T,v:''},{n:'done',l:'Done',c:1,v:t.done}],v=>{const h=parseFloat(v.h),n=clean(v.t);if(!n||!(h>0)){toast('Enter a title and hours above 0');return false}
+ if(v.rep){S.habits.push({id:++S.uid,t:n,p:+v.p,rep:v.rep,day:v.d===''?dow(new Date()):wd(fromInput(v.d)),log:{}});if(id){S.tasks=S.tasks.filter(x=>x.id!=id);S.slots=S.slots.filter(x=>x.tid!=id)}setTimeout(()=>toast('Repeating task added to Habits'),0);return}const o={p:+v.p,t:n,h,due:v.d===''?null:fromInput(v.d),done:v.done};if(id)Object.assign(t,o);else S.tasks.push({id:++S.uid,...o})},id?()=>{S.tasks=S.tasks.filter(x=>x.id!=id)}:null)}
 function projForm(id){const p=S.projects.find(x=>x.id==id)||{name:'',due:NODUE,auto:true};modal(id?'Edit project':'New project',[{n:'n',l:'Name',v:p.name},{n:'d',l:'Deadline (blank: follows the latest task)',t:'date',v:p.auto?'':toInput(p.due)}],v=>{const n=clean(v.n);if(!n){toast('Enter a name');return false}const au=v.d==='';if(id){p.name=n;p.auto=au;p.due=au?NODUE:fromInput(v.d)}else S.projects.push({id:++S.uid,name:n,auto:au,due:au?NODUE:fromInput(v.d)})},id?()=>delProject(id):null)}
 function clsForm(i,pre){const c=i>=0?S.classes[i]:pre?[pre[0],pre[1],pre[1]+1,'']:[0,10,11,''];modal(i>=0?'Edit class':'Add class',[{n:'t',l:'Name',v:c[3]},{n:'d',l:'Day',o:DAYS.slice(0,7).map((x,k)=>[k,x]),v:c[0]},{n:'s',l:'Start (24h, e.g. 14.5)',t:'number',s:'0.5',v:c[1]},{n:'e',l:'End (24h)',t:'number',s:'0.5',v:c[2]}],v=>{const s=parseFloat(v.s),e=parseFloat(v.e),n=clean(v.t);if(!n||!(e>s)||s<7||e>20){toast('Use a name and times between 7 and 20');return false}const r=[+v.d,s,e,n];if(i>=0){r[4]=S.classes[i][4];S.classes[i]=r}else S.classes.push(r)},i>=0?()=>{S.classes.splice(i,1)}:null)}
 function projects2(st){const T=sum(st.map(s=>s.ts.length)),D=sum(st.map(s=>s.done)),o=T?Math.round(100*D/T):0;
@@ -329,7 +324,7 @@ const m=document.createElement('div');m.className='mo';
 m.innerHTML=`<div class='md' style='width:min(520px,100%)'><div class='row'><span class='bd r'>${its.length} events overlap</span><span class='sp'></span><button class='x' data-m='x'>Close</button></div><b style='font-size:18px'>${dl(d)} · ${tm(s)}–${tm(e)}</b><div class='sub'>Click an event to see its details or edit it.</div>${its.map((o,j)=>`<div class='row' data-j='${j}' style='cursor:pointer;padding:8px 0;border-top:1px solid var(--line)'><span class='pl'>${o.ty}</span><span style='flex:1'><b>${o.t}</b><div class='sub'>${tm(o.s)}–${tm(o.e)}${o.p&&proj(o.p)?' · '+proj(o.p).name:''}</div></span><span class='sub'>View</span></div>`).join('')}<div class='row' style='margin-top:8px'><button class='btn' data-m='a'>+ Assign time</button></div></div>`;
 m.onclick=ev=>{const r=ev.target.closest('[data-j]'),b=ev.target.dataset.m;if(ev.target===m||b=='x')m.remove();else if(b=='a'){m.remove();slotForm(null)}else if(r){const o=its[+r.dataset.j];m.remove();if(o.ty=='Class')clsForm(o.i);else detail(o.id)}};
 document.body.appendChild(m)}
-function resetS(){Object.assign(S,{view:'cal',start:9,end:18,focus:6,weekend:false,buffer:false,dis:{},uid:100,projects:[],tasks:[],classes:[],slots:[],habits:[]});delete S.fresh;delete S.tt;delete S.dv;WEEK=null}
+function resetS(){Object.assign(S,{view:'cal',start:9,end:18,weekend:false,dis:{},uid:100,projects:[],tasks:[],classes:[],slots:[],habits:[]});delete S.fresh;delete S.tt;delete S.dv;WEEK=null}
 const EYE=[`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M2.6 12.3c2.4-4 5.6-6.1 9.5-6.2 3.9 0 7.1 2.2 9.4 5.9-2.3 3.9-5.5 6-9.4 6.1-3.9.1-7.1-2-9.5-5.8z'/><path d='M12.1 9.2c1.7-.1 3 1.2 3 2.9 0 1.6-1.3 2.9-3 2.9-1.6 0-2.9-1.4-2.9-3 .1-1.6 1.3-2.7 2.9-2.8z'/></svg>`,`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M2.6 12.3c2.4-4 5.6-6.1 9.5-6.2 3.9 0 7.1 2.2 9.4 5.9-2.3 3.9-5.5 6-9.4 6.1-3.9.1-7.1-2-9.5-5.8z'/><path d='M12.1 9.2c1.7-.1 3 1.2 3 2.9 0 1.6-1.3 2.9-3 2.9-1.6 0-2.9-1.4-2.9-3 .1-1.6 1.3-2.7 2.9-2.8z'/><path d='M4.2 3.8c5.3 5.4 10.4 10.7 15.7 16.3'/></svg>`];
 function showAuth(mode){mode=mode||'login';document.querySelectorAll('.auth').forEach(x=>x.remove());const su=mode=='signup',el=document.createElement('div');el.className='auth';
 const pwf=(id,lab,ac,ph)=>`<label>${lab}<span class='pw'><input id='${id}' type='password' autocomplete='${ac}' placeholder='${ph||''}'><button type='button' class='eye' data-au='eye' aria-label='Show password' aria-pressed='false' title='Show password'>${EYE[0]}</button></span></label>`;
